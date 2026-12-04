@@ -10,7 +10,7 @@
   function mergeTr(x, y) {
     x = x || {}; y = y || {}; const o = Object.assign({}, x, y);
     o.days = Object.assign({}, x.days || {}, y.days || {}); o.dly = Object.assign({}, x.dly || {}, y.dly || {});
-    for (const k of ['sol', 'r3', 'r5', 'lvl']) o[k] = Math.max(+x[k] || 0, +y[k] || 0);
+    for (const k of ['sol', 'r3', 'r5', 'rs', 'lvl']) o[k] = Math.max(+x[k] || 0, +y[k] || 0);
     return o;
   }
   function trSummary(tr) {

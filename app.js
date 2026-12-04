@@ -872,7 +872,7 @@
     return mkCard('👥', opp && opp.name ? opp.name : T('opponent'), sub, mine ? '' : 'wait', () => openGame(g));
   }
   function renderTrainStats() {
-    if (!window.Trainer) return; try { const t_ = window.Trainer.stats(); $('#pTDays').textContent = t_.days; $('#pTStreak').textContent = t_.streak; $('#pTSolved').textContent = t_.sol; $('#pTRush').textContent = Math.max(t_.r3, t_.r5); } catch (e) { /* ignore */ }
+    if (!window.Trainer) return; try { const t_ = window.Trainer.stats(); $('#pTDays').textContent = t_.days; $('#pTStreak').textContent = t_.streak; $('#pTSolved').textContent = t_.sol; $('#pTRush').textContent = Math.max(t_.r3, t_.r5, t_.rs || 0); } catch (e) { /* ignore */ }
   }
   function renderProfile() {
     const d = Profile.data;

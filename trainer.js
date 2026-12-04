@@ -42,6 +42,11 @@
       lesson_hanging: 'Урок: перед кожним ходом питайте себе — чи є в суперника незахищена фігура? І чи нема її у вас?', lesson_sacrifice: 'Урок: жертва виправдана, якщо ви бачите конкретний виграш — мат чи більше матеріалу.',
       lesson_quiet: 'Урок: сильні тихі ходи зменшують можливості суперника й готують удар.', lesson_backrank: 'Урок: залишайте для свого короля віконце (хід пішаком h3/g3), щоб не потрапити під такий мат.',
       lesson_promotion: 'Урок: прохідний пішак у ендшпілі часто вирішує долю партії.', lesson_endgame: 'Урок: в ендшпілі король — активна фігура. Ведіть його до центру.', lesson_material: 'Урок: матеріал виграють тактикою — перевіряйте шахи, взяття, загрози.',
+      surv: 'Виживання', survSub: 'Без часу, три помилки, задачі дедалі складніші', survTitle: 'Виживання', def5: 'за замовчуванням',
+      cg: 'Партія з тренером', cgSub: 'Грайте з Мар’яною — вона підлаштовується під вас', cg_level: 'Рівень Мар’яни', cg_white: 'Білі', cg_black: 'Чорні', cg_rand: 'Випадково', cg_start: 'Почати партію', cg_intro: 'Зіграємо? Я підлаштовуюсь під ваш рівень, а за потреби підкажу.', cg_hint: 'Підказка', cg_resign: 'Здатися', cg_undo: 'Повернути хід', cg_hl: 'Підказок', cg_ul: 'Повернень',
+      cg_start_w: 'Ваш хід — ви граєте білими.', cg_start_b: 'Я починаю. Ви граєте чорними.', cg_think: 'Думаю…', cg_check: 'Шах! Обережно.', cg_icheck: 'Шах вам!', cg_cap: 'Ой, ви забрали мою фігуру!', cg_mycap: 'Я забрала вашу фігуру. Дивіться за захистом!',
+      cg_blunder: 'Хм, схоже, цей хід послаблює позицію. Можу повернути його — натисніть «Повернути хід».', cg_good: ['Гарний хід!', 'Влучно!', 'Мені подобається ваш план.'], cg_hint1: 'Подивіться на цю фігуру — з неї варто почати.', cg_hint2: 'Ось куди її варто піти.', cg_nohint: 'Підказки закінчились — ви впораєтесь самі!',
+      cg_win: 'Ви перемогли! Браво! Наступного разу буду грати сильніше.', cg_lose: 'Цього разу виграла я. Не засмучуйтесь — наступного разу зіграю м’якше.', cg_draw: 'Нічия. Гідна партія!', cg_lvlup: 'Рівень', cg_resigned: 'Ви здались. Будемо тренуватися!', cg_over: 'Партію завершено',
       lg_intro2: 'Кожна задача — з першої спроби. Помилка або підказка — задачу не зараховано, а спроба за сьогодні згоряє. Щодня 3 спроби.', lg_fail: 'Помилка — задачу не зараховано. Подивіться розв’язок і завтра спробуйте знову.', lg_good: 'З першої спроби! Зараховано.', lg_lvlup: 'Рівень пройдено! Бонус +100 очок.', lg_left: 'Спроб сьогодні',  lg_need: 'Зараховано',  lg_noTry: 'На сьогодні спроби закінчились. Повертайтесь завтра!', lg_btn: 'Розв’язуйте головоломки', lg_wait: 'Завтра — нові спроби', lg_pick: 'Ліга', lg_replay: 'Повторення (без очок)', lg_failed_st: 'Не зараховано',
       lg_intro: 'Щодня — три задачі свого рівня. Розв’яжіть усі три, щоб отримати +100 очок і відкрити наступний рівень.', lg_win: 'Три з трьох! Рівень пройдено, бонус +100 очок. Нові задачі будуть завтра.', lg_one: 'Ще {n} {t} на сьогодні. Продовжимо?', daily_win: 'Задачу дня розв’язано! Серія: {n} {d}.', rush_go: 'Готові? Час пішов!', rush_end: 'Чудова спроба! Тренуйтеся щодня — і результат зросте.',
       cust_over: 'Спроби закінчилися. Не засмучуйтеся — завтра нова добірка.', cust_win: 'Добірку виконано! Чудова робота.'
@@ -79,6 +84,11 @@
       lesson_hanging: 'Lesson: before each move ask — does the opponent have a loose piece? And do I?', lesson_sacrifice: 'Lesson: a sacrifice is justified when you see a concrete win — mate or more material.',
       lesson_quiet: 'Lesson: strong quiet moves limit the opponent and prepare the strike.', lesson_backrank: 'Lesson: give your own king a flight square (h3/g3) to avoid this mate.',
       lesson_promotion: 'Lesson: a passed pawn often decides the endgame.', lesson_endgame: 'Lesson: in the endgame the king is an active piece. Bring it to the centre.', lesson_material: 'Lesson: material is won by tactics — check checks, captures, threats.',
+      surv: 'Survival', survSub: 'No clock, three mistakes, puzzles keep getting harder', survTitle: 'Survival', def5: 'default',
+      cg: 'Game with the coach', cgSub: 'Play Mar’yana — she adapts to your level', cg_level: 'Mar’yana’s level', cg_white: 'White', cg_black: 'Black', cg_rand: 'Random', cg_start: 'Start game', cg_intro: 'Shall we play? I adapt to your level and can give a hint if needed.', cg_hint: 'Hint', cg_resign: 'Resign', cg_undo: 'Take back', cg_hl: 'Hints', cg_ul: 'Take-backs',
+      cg_start_w: 'Your move — you play White.', cg_start_b: 'I start. You play Black.', cg_think: 'Thinking…', cg_check: 'Check! Careful.', cg_icheck: 'Check to you!', cg_cap: 'Oh, you took my piece!', cg_mycap: 'I took your piece. Watch your defence!',
+      cg_blunder: 'Hm, that move seems to weaken your position. I can take it back — press “Take back”.', cg_good: ['Nice move!', 'Well played!', 'I like your plan.'], cg_hint1: 'Look at this piece — start with it.', cg_hint2: 'Here is where it should go.', cg_nohint: 'No hints left — you can do it yourself!',
+      cg_win: 'You won! Bravo! I will play stronger next time.', cg_lose: 'I won this time. Do not be upset — I will play softer next time.', cg_draw: 'A draw. A worthy game!', cg_lvlup: 'Level', cg_resigned: 'You resigned. We will keep practising!', cg_over: 'Game over',
       lg_intro2: 'Every puzzle must be solved on the first try. A mistake or a hint means it does not count, and the attempt is spent. 3 attempts per day.', lg_fail: 'Mistake — the puzzle does not count. Study the solution and try again tomorrow.', lg_good: 'First try! Counted.', lg_lvlup: 'Level cleared! Bonus +100 points.', lg_left: 'Attempts today', lg_need: 'Counted', lg_noTry: 'No attempts left today. Come back tomorrow!', lg_btn: 'Solve puzzles', lg_wait: 'New attempts tomorrow', lg_pick: 'League', lg_replay: 'Replay (no points)', lg_failed_st: 'Not counted',
       lg_intro: 'Every day: three puzzles of your level. Solve all three to earn +100 points and unlock the next level.', lg_win: 'Three out of three! Level cleared, bonus +100 points. New puzzles tomorrow.', lg_one: '{n} more {t} today. Continue?', daily_win: 'Daily puzzle solved! Streak: {n} {d}.', rush_go: 'Ready? Time is running!', rush_end: 'Great run! Train every day and the score will grow.',
       cust_over: 'Out of attempts. Do not worry — a new set tomorrow.', cust_win: 'Set completed! Great job.'
@@ -142,7 +152,7 @@
     const days = r.days; let d = new Date(); if (!days[dkey(d)]) d.setDate(d.getDate() - 1);
     let n = 0; while (days[dkey(d)]) { n++; d.setDate(d.getDate() - 1); } return n;
   }
-  function stats() { const r = tr(); return { days: Object.keys(r.days).length, streak: streakOf(r), sol: r.sol, r3: r.r3, r5: r.r5, lvl: r.lvl }; }
+  function stats() { const r = tr(); return { days: Object.keys(r.days).length, streak: streakOf(r), sol: r.sol, r3: r.r3, r5: r.r5, rs: r.rs || 0, lvl: r.lvl }; }
   let S = null;                                           // device-local session state (today's sets, custom choices)
   function st() { const uid = A().me.id; if (!S || S.uid !== uid) { S = safe.get('chess.train.' + uid, null) || {}; S.uid = uid; } return S; }
   const saveS = () => safe.set('chess.train.' + st().uid, S);
@@ -219,6 +229,7 @@
     return false;
   }
   function attempt(from, to) {
+    if (Pz.game) return cgAttempt(from, to);
     if (Pz.busy || Pz.done) return;
     const cands = Pz.targets[to] || legalFor(from)[to]; if (!cands) return;
     let m = cands[0]; if (cands.length > 1) { const exp = Pz.p.s[Pz.idx]; m = cands.find((x) => C.uci(x) === exp) || cands.find((x) => C.mPromo(x) === C.Q) || cands[0]; }
@@ -265,7 +276,7 @@
     if (s >= 0 && s !== d.s && Pz.targets[s]) attempt(d.s, s); else { place(d.el, d.s); }
   }
   function pzStart(p, opts) {
-    prep(); clearTimers(); Pz.p = p; Pz.bd = new C.Board(p.f); Pz.idx = 0; Pz.flip = p.side === -1; Pz.sel = -1; Pz.targets = {}; Pz.last = null; Pz.busy = false; Pz.mistakes = 0; Pz.hints = 0; Pz.hintLv = 0; Pz.hintFrom = Pz.hintTo = -1; Pz.opts = opts || {}; Pz.done = false;
+    prep(); clearTimers(); Pz.p = p; Pz.bd = new C.Board(p.f); Pz.idx = 0; Pz.flip = p.side === -1; Pz.sel = -1; Pz.targets = {}; Pz.last = null; Pz.busy = false; Pz.mistakes = 0; Pz.hints = 0; Pz.hintLv = 0; Pz.hintFrom = Pz.hintTo = -1; Pz.opts = opts || {}; Pz.done = false; Pz.game = !!(opts && opts.game);
     $('#pzTitle').textContent = Pz.opts.title || ''; $('#pzStat').innerHTML = Pz.opts.stat || ''; $('#pzProg').innerHTML = Pz.opts.prog || '';
     A().show('puzScr'); setNext(false); buildBoard();
     const b = $('#pBoard'); if (!b.dataset.bound) { b.dataset.bound = 1; b.addEventListener('pointerdown', onDown); b.addEventListener('pointermove', onMove); b.addEventListener('pointerup', onUp); b.addEventListener('pointercancel', onUp); }
@@ -276,6 +287,8 @@
   const IC = {
     daily: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#f0b429"/><circle cx="24" cy="24" r="8.5" fill="#fff6d6"/><g stroke="#fff6d6" stroke-width="3" stroke-linecap="round"><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11.3 11.3l3.5 3.5M33.2 33.2l3.5 3.5M11.3 36.7l3.5-3.5M33.2 14.8l3.5-3.5"/></g></svg>',
     puzzles: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#6fae3f"/><path d="M13 17h7a4 4 0 1 1 8 0h7v7a4 4 0 1 0 0 8v7H13v-7a4 4 0 1 0 0-8z" transform="translate(0 -3) scale(1 1.08)" fill="#fff" opacity=".95"/></svg>',
+    surv: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#c0392b"/><path d="M24 40C11 30 9 21 14 15c4-4 8-2 10 2 2-4 6-6 10-2 5 6 3 15-10 25z" fill="#fff"/></svg>',
+    cg: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#8e5bd6"/><path d="M24 9a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM17 38c0-7 3-10 5-14h4c2 4 5 7 5 14z" fill="#fff"/></svg>',
     rush: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#e8742c"/><path d="M27 6L12 27h9l-3 15 17-23h-10z" fill="#fff4e0"/></svg>',
     custom: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#3d86d6"/><g stroke="#e8f2ff" stroke-width="3.2" stroke-linecap="round"><path d="M10 15h28M10 24h28M10 33h28"/></g><g fill="#fff" stroke="#3d86d6" stroke-width="2"><circle cx="18" cy="15" r="4.2"/><circle cx="31" cy="24" r="4.2"/><circle cx="22" cy="33" r="4.2"/></g></svg>',
   };
@@ -293,13 +306,14 @@
       <button class="trcard" data-act="daily"><i>${IC.daily}</i><span><b>${t('daily')}</b><small>${dailyDone ? t('doneToday') : t('dailySub')}</small></span><em class="${dailyDone ? 'ok' : ''}">${dailyDone ? '✓' : '›'}</em></button>
       <button class="trcard" data-act="league"><i>${IC.puzzles}</i><span><b>${t('puzzles')}</b><small>${t('lg' + lg)} · ${t('level')} ${lk}/20 · ${t('lg_left')}: ${3 - lgUsed}/3</small></span><em>${badge(lg, lk, 30)}</em></button>
       <button class="trcard" data-act="rush"><i>${IC.rush}</i><span><b>${t('rush')}</b><small>${t('best')}: 3 ${t('min')} — ${s.r3} · 5 ${t('min')} — ${s.r5}</small></span><em>›</em></button>
+      <button class="trcard" data-act="cg"><i>${IC.cg}</i><span><b>${t('cg')}</b><small>${t('cgSub')}</small></span><em>›</em></button>
       <button class="trcard" data-act="custom"><i>${IC.custom}</i><span><b>${t('custom')}</b><small>${t('customRules').split('.')[0]}.</small></span><em>›</em></button>
       <button class="big ghost" data-act="home">${t('back')}</button>`;
   }
-  function navTo(p) { if (p === 'hub') renderHub(); else if (p === 'league') renderLeague(); else if (p === 'rush') renderRush(); else if (p === 'custom') renderCustom(); A().show('trainScr', true); }
+  function navTo(p) { if (p === 'hub') renderHub(); else if (p === 'league') renderLeague(); else if (p === 'rush') renderRush(); else if (p === 'cg') renderCoachGame(); else if (p === 'custom') renderCustom(); A().show('trainScr', true); }
   function back() { // returns true when handled inside the trainer
     const scr = document.querySelector('.screen.active'); const id = scr && scr.id;
-    if (id === 'puzScr') { endRushQuiet(); const to = Pz.opts && Pz.opts.backTo; navTo(to || 'hub'); return true; }
+    if (id === 'puzScr') { endRushQuiet(); if (Pz.game) { CG.on = false; CG.over = true; clearTimers(); } const to = Pz.opts && Pz.opts.backTo; navTo(to || 'hub'); return true; }
     if (id === 'trainScr' && page !== 'hub') { navTo('hub'); return true; }
     return false;
   }
@@ -390,19 +404,20 @@
   function renderRush() {
     page = 'rush'; const s = stats();
     body().innerHTML = `<h2 class="title">${t('rush')}</h2>${coachCard(t('rushRules'), 'happy')}
+      <button class="trcard def" data-act="rush5"><i>${IC.rush}</i><span><b>${t('mins5')}</b><small>${t('best')}: ${s.r5} · ${t('def5')}</small></span><em>›</em></button>
       <button class="trcard" data-act="rush3"><i>${IC.rush}</i><span><b>${t('mins3')}</b><small>${t('best')}: ${s.r3}</small></span><em>›</em></button>
-      <button class="trcard" data-act="rush5"><i>${IC.rush}</i><span><b>${t('mins5')}</b><small>${t('best')}: ${s.r5}</small></span><em>›</em></button>
+      <button class="trcard" data-act="rushS"><i>${IC.surv}</i><span><b>${t('surv')}</b><small>${t('survSub')} · ${t('best')}: ${s.rs}</small></span><em>›</em></button>
       <button class="big ghost" data-act="hub">${t('back')}</button>`;
   }
   function rushPick() {
-    const pool = PUZ.filter((p) => p.n <= 2 && !Rush.seen.has(p.id)); const arr = pool.length ? pool : PUZ.filter((p) => p.n <= 2);
-    const target = 520 + Rush.score * 26; const near = arr.slice().sort((a, b) => Math.abs(a.r - target) - Math.abs(b.r - target)).slice(0, 10); return pick(near);
+    const mx = Rush.mins === 's' ? 3 : 2, pool = PUZ.filter((p) => p.n <= mx && !Rush.seen.has(p.id)); const arr = pool.length ? pool : PUZ.filter((p) => p.n <= mx);
+    const target = 520 + Rush.score * (Rush.mins === 's' ? 40 : 26); const near = arr.slice().sort((a, b) => Math.abs(a.r - target) - Math.abs(b.r - target)).slice(0, 10); return pick(near);
   }
-  function rushStat() { const left = Math.max(0, Rush.end - Date.now()), m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000); return `<span class="rtime">${m}:${pad(s)}</span> <span class="rstr">${'✖'.repeat(Rush.strikes)}${'<s>✖</s>'.repeat(3 - Rush.strikes)}</span> <b class="rscore">${Rush.score}</b>`; }
+  function rushStat() { const inf = Rush.mins === 's', left = Math.max(0, Rush.end - Date.now()), m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000); return `<span class="rtime">${inf ? '∞' : m + ':' + pad(s)}</span> <span class="rstr">${'✖'.repeat(Rush.strikes)}${'<s>✖</s>'.repeat(3 - Rush.strikes)}</span> <b class="rscore">${Rush.score}</b>`; }
   function openRush(mins) {
-    prep(); endRushQuiet(); Rush = { mins, end: Date.now() + mins * 60000, score: 0, strikes: 0, seen: new Set(), over: false };
+    prep(); endRushQuiet(); Rush = { mins, end: mins === 's' ? Infinity : Date.now() + mins * 60000, score: 0, strikes: 0, seen: new Set(), over: false };
     const next = () => { if (!Rush || Rush.over) return; const p = rushPick(); Rush.seen.add(p.id);
-      pzStart(p, { title: t('rush') + ' · ' + mins + ' ' + t('min'), backTo: 'rush', quiet: true, noHint: true, stat: rushStat(), intro: Rush.score ? pick(t('ok1')) : t('rush_go'),
+      pzStart(p, { title: mins === 's' ? t('surv') : t('rush') + ' · ' + mins + ' ' + t('min'), backTo: 'rush', quiet: true, noHint: true, stat: rushStat(), intro: Rush.score ? pick(t('ok1')) : t('rush_go'),
         onSolved: () => { if (!Rush) return; Rush.score++; later(next, 450); },
         onWrong: () => { if (!Rush) return; Rush.strikes++; $('#pzStat').innerHTML = rushStat(); if (Rush.strikes >= 3) { Pz.busy = true; later(() => endRush(t('gameOver')), 600); } else { Pz.busy = true; later(next, 650); } } });
       $('#pzNext').hidden = true; $('#pzHint').hidden = true; };
@@ -411,10 +426,91 @@
   }
   function endRush(why) {
     if (!Rush || Rush.over) return; Rush.over = true; clearInterval(Rush.timer); Pz.busy = true; Pz.done = true; clearTimers();
-    const r = tr(), key = Rush.mins === 3 ? 'r3' : 'r5', score = Rush.score, rec = score > r[key]; if (rec) r[key] = score; if (score > 0) { r.sol += score; markDay(); } commit();
+    const r = tr(), key = Rush.mins === 3 ? 'r3' : Rush.mins === 's' ? 'rs' : 'r5', score = Rush.score, rec = score > r[key]; if (rec) r[key] = score; if (score > 0) { r.sol += score; markDay(); } commit();
     A().showModal(`<h3>${esc(why)}</h3><div class="pts">${score}</div><p>${t('solvedN')}${rec ? '<br><b>' + t('newRecord') + '</b>' : '<br>' + t('best') + ': ' + r[key]}</p><p>${t('rush_end')}</p>
-      <button class="big primary" id="rAgain">${t('again')}</button><button class="big" id="rClose">${t('close')}</button>`, (box) => { $('#rAgain', box).onclick = () => { A().hideModal(); openRush(Rush ? Rush.mins : 3); }; $('#rClose', box).onclick = () => { A().hideModal(); endRushQuiet(); navTo('rush'); }; });
+      <button class="big primary" id="rAgain">${t('again')}</button><button class="big" id="rClose">${t('close')}</button>`, (box) => { $('#rAgain', box).onclick = () => { A().hideModal(); openRush(Rush ? Rush.mins : 5); }; $('#rClose', box).onclick = () => { A().hideModal(); endRushQuiet(); navTo('rush'); }; });
     const mins = Rush.mins; $('#rAgain') && ($('#rAgain').onclick = () => { A().hideModal(); openRush(mins); });
+  }
+
+  /* ------------------------------------------------------------------ mode: game with the coach (adaptive, with hints) */
+  const EV = [0, 100, 320, 330, 500, 900, 0];
+  const PS = { 1: [0,0,0,0,0,0,0,0, 5,10,10,-20,-20,10,10,5, 5,-5,-10,0,0,-10,-5,5, 0,0,0,20,20,0,0,0, 5,5,10,25,25,10,5,5, 10,10,20,30,30,20,10,10, 50,50,50,50,50,50,50,50, 0,0,0,0,0,0,0,0],
+    2: [-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,5,5,0,-20,-40,-30,5,10,15,15,10,5,-30,-30,0,15,20,20,15,0,-30,-30,5,15,20,20,15,5,-30,-30,0,10,15,15,10,0,-30,-40,-20,0,0,0,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+    3: [-20,-10,-10,-10,-10,-10,-10,-20,-10,5,0,0,0,0,5,-10,-10,10,10,10,10,10,10,-10,-10,0,10,10,10,10,0,-10,-10,5,5,10,10,5,5,-10,-10,0,5,10,10,5,0,-10,-10,0,0,0,0,0,0,-10,-20,-10,-10,-10,-10,-10,-10,-20] };
+  let SN = 0, SCAP = 1e9, SABORT = false;
+  function evalB(b) { let s = 0; const sq = b.sq; for (let i = 0; i < 128; i++) { if (i & 0x88) { i += 7; continue; } const p = sq[i]; if (!p) continue; const ty = Math.abs(p); let v = EV[ty]; const idx = p > 0 ? i : (7 - (i >> 4)) * 16 + (i & 7); const pt = PS[ty]; if (pt) v += pt[(idx >> 4) * 8 + (idx & 7)]; s += p > 0 ? v : -v; } return b.turn === 1 ? s : -s; }
+  function order(b, ms) { const sq = b.sq; return ms.map((m) => { const to = C.mTo(m), fr = C.mFrom(m); let sc = 0; const cap = sq[to] || ((Math.abs(sq[fr]) === C.P && (fr & 7) !== (to & 7)) ? C.P : 0); if (cap) sc = 10 * EV[Math.abs(cap)] - EV[Math.abs(sq[fr])] + 1000; if (C.mPromo(m)) sc += 800; return [sc, m]; }).sort((x, y) => y[0] - x[0]).map((x) => x[1]); }
+  function qsr(b, a, be, d) { if (++SN > SCAP) { SABORT = true; return 0; } const st_ = evalB(b); if (st_ >= be) return st_; if (st_ > a) a = st_; if (d <= -5) return st_; const sq = b.sq, us = b.turn;
+    const ps = b.pseudo().filter((m) => { const to = C.mTo(m); return sq[to] || C.mPromo(m) || (Math.abs(sq[C.mFrom(m)]) === C.P && (C.mFrom(m) & 7) !== (to & 7)); });
+    for (const m of order(b, ps)) { b.make(m); if (b.attacked(b.king[us === 1 ? 0 : 1], -us)) { b.unmake(); continue; } const v = -qsr(b, -be, -a, d - 1); b.unmake(); if (SABORT) return 0; if (v >= be) return v; if (v > a) a = v; } return a; }
+  function abr(b, d, a, be, ply) { if (++SN > SCAP) { SABORT = true; return 0; } const us = b.turn, chk = b.inCheck(); if (chk) d++; if (d <= 0) return qsr(b, a, be, 0); if (b.half >= 100) return 0; let any = false;
+    for (const m of order(b, b.pseudo())) { b.make(m); if (b.attacked(b.king[us === 1 ? 0 : 1], -us)) { b.unmake(); continue; } any = true; const v = -abr(b, d - 1, -be, -a, ply + 1); b.unmake(); if (SABORT) return 0; if (v >= be) return v; if (v > a) a = v; }
+    if (!any) return chk ? -29000 + ply : 0; return a; }
+  function rootScores(b, d, cap) { SN = 0; SCAP = cap || 1e9; SABORT = false; const out = []; for (const m of order(b, b.moves())) { b.make(m); const v = -abr(b, d - 1, -30000, 30000, 1); b.unmake(); if (SABORT) return null; out.push([m, v]); } return out.sort((x, y) => y[1] - x[1]); }
+  const gauss = () => { let s = 0; for (let i = 0; i < 4; i++) s += Math.random(); return (s - 2) * 1.7; };
+  const CG = { on: false, bd: null, color: 1, L: 3, hints: 3, undos: 2, rep: {}, snaps: [], an: null, over: false, hl: 0 };
+  const cgGet = () => { const s = st(); if (!s.cg) s.cg = { L: 3, g: 0, w: 0, d: 0, l: 0 }; return s.cg; };
+  const posKey = (b) => b.fen().split(' ').slice(0, 4).join(' ');
+  function insufficient(b) { let n = 0; for (const s of ALL) { const p = Math.abs(b.sq[s]); if (!p || p === C.K) continue; if (p === C.P || p === C.R || p === C.Q) return false; n++; } return n <= 1; }
+  function cgState() { const b = CG.bd; const r = b.result(); if (r === 'mate') return b.turn === CG.color ? 'lose' : 'win'; if (r === 'stalemate' || r === 'draw' || insufficient(b) || (CG.rep[posKey(b)] || 0) >= 3) return 'draw'; return null; }
+  function cgStat() { return `<span class="rstr">💡${CG.hints} ↩${CG.undos}</span>`; }
+  function cgProg() { $('#pzProg').innerHTML = CG.snaps.length && CG.undos > 0 && !CG.over ? `<button class="cgundo" id="cgU">↩ ${t('cg_undo')}</button>` : ''; const u = $('#cgU'); if (u) u.onclick = cgUndo; $('#pzStat').innerHTML = cgStat(); }
+  function renderCoachGame() {
+    page = 'cg'; const c = cgGet();
+    body().innerHTML = `<h2 class="title">${t('cg')}</h2>${coachCard(t('cg_intro'), 'happy')}
+      <div class="lgnow"><div><b>${t('cg_level')}: ${c.L.toFixed(1)} / 10</b><div class="mbar"><i style="width:${c.L * 10}%"></i></div><small>${c.w} 🏆 · ${c.d} 🤝 · ${c.l} ✖</small></div></div>
+      <button class="big primary" data-act="cgw">♔ ${t('cg_white')}</button><button class="big" data-act="cgb">♚ ${t('cg_black')}</button><button class="big" data-act="cgr">🎲 ${t('cg_rand')}</button>
+      <button class="big ghost" data-act="hub">${t('back')}</button>`;
+  }
+  function startCoachGame(color) {
+    prep(); const c = cgGet(); if (color === 0) color = Math.random() < 0.5 ? 1 : -1;
+    CG.on = true; CG.color = color; CG.L = c.L; CG.hints = 3; CG.undos = 2; CG.rep = {}; CG.snaps = []; CG.an = null; CG.over = false; CG.hl = 0;
+    pzStart({ f: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', side: color, th: [], s: [], id: 'game' }, { title: t('cg'), backTo: 'cg', game: true, intro: color === 1 ? t('cg_start_w') : t('cg_start_b'), prog: '' });
+    Pz.game = true; CG.bd = Pz.bd; CG.rep[posKey(CG.bd)] = 1; setNext(true); const nb = $('#pzNext'); nb.textContent = t('cg_resign'); nb.onclick = cgResign; const hb = $('#pzHint'); hb.hidden = false; hb.textContent = t('cg_hint'); hb.onclick = cgHint; cgProg();
+    if (color === -1) { Pz.busy = true; later(cgReply, 500); } else cgAnalyze();
+  }
+  function cgAnalyze() { Pz.timers.push(setTimeout(() => { if (!CG.on || CG.over || CG.bd.turn !== CG.color) return; CG.an = { fen: CG.bd.fen(), sc: rootScores(CG.bd, 2, 60000) }; }, 60)); }
+  function cgReply() {
+    if (!CG.on || CG.over) return; const b = CG.bd; const L = CG.L; Pz.busy = true; coachSay(t('cg_think'), 'think');
+    Pz.timers.push(setTimeout(() => {
+      if (!CG.on || CG.over) return; let sc = rootScores(b, 2, 90000); if (!sc || !sc.length) return cgEnd();
+      if (L >= 7) { const s3 = rootScores(b, 3, 140000); if (s3 && s3.length) sc = s3; }
+      const sd = 320 * (1 - L / 10) + 8, depthBonus = L >= 9 ? 0 : 1; void depthBonus;
+      let best = null, bv = -1e9; for (const [m, v] of sc) { const nv = v + gauss() * sd; if (nv > bv) { bv = nv; best = m; } }
+      const cap = b.sq[C.mTo(best)] !== 0; const mate = apply(best); const k = posKey(b); CG.rep[k] = (CG.rep[k] || 0) + 1; Pz.busy = false;
+      const stt = cgState(); if (stt) return cgEnd();
+      coachSay(b.inCheck() ? t('cg_icheck') : cap ? t('cg_mycap') : pick(t('opp') ? [t('opp')] : ['']), b.inCheck() || cap ? 'normal' : 'think'); void mate; cgProg(); cgAnalyze();
+    }, 420));
+  }
+  function cgAttempt(from, to) {
+    if (Pz.busy || CG.over) return; const cands = Pz.targets[to] || legalFor(from)[to]; if (!cands) return;
+    const m = cands.find((x) => C.mPromo(x) === C.Q) || cands[0]; const b = CG.bd; const before = CG.an && CG.an.fen === b.fen() ? CG.an.sc : null;
+    CG.snaps.push(b.fen()); const cap = b.sq[C.mTo(m)] !== 0;
+    let loss = 0; if (before) { const bs = before[0][1], me_ = (before.find((x) => x[0] === m) || [0, bs])[1]; loss = bs - me_; }
+    apply(m); const k = posKey(b); CG.rep[k] = (CG.rep[k] || 0) + 1; CG.an = null;
+    const stt = cgState(); if (stt) return cgEnd();
+    Pz.busy = true; cgProg();
+    if (loss > 220 && CG.undos > 0) coachSay(t('cg_blunder'), 'sad'); else if (b.inCheck()) coachSay(t('cg_check'), 'normal'); else if (cap) coachSay(t('cg_cap'), 'happy'); else if (loss < 25 && Math.random() < 0.35) coachSay(pick(t('cg_good')), 'happy');
+    later(cgReply, loss > 220 && CG.undos > 0 ? 1600 : 450);
+  }
+  function cgUndo() {
+    if (CG.over || !CG.snaps.length || CG.undos <= 0) return; clearTimers(); const fen = CG.snaps.pop(); CG.undos--;
+    CG.bd.load(fen); Pz.bd = CG.bd; Pz.last = null; Pz.sel = -1; Pz.targets = {}; Pz.hintFrom = Pz.hintTo = -1; Pz.busy = false; CG.rep = {}; CG.rep[posKey(CG.bd)] = 1; buildBoard(); cgProg(); coachSay(t('cg_start_w').length ? t('opp') : '', 'normal'); cgAnalyze();
+  }
+  function cgHint() {
+    if (CG.over || Pz.busy || CG.bd.turn !== CG.color) return; if (CG.hints <= 0) return coachSay(t('cg_nohint'), 'normal');
+    let sc = CG.an && CG.an.fen === CG.bd.fen() ? CG.an.sc : null; const s3 = rootScores(CG.bd, 3, 120000); if (s3 && s3.length) sc = s3; if (!sc || !sc.length) return;
+    const m = sc[0][0]; CG.hints--; Pz.hintFrom = C.mFrom(m); Pz.hintTo = C.mTo(m); paint(); coachSay(t('cg_hint1') + ' ' + t('cg_hint2'), 'think'); cgProg();
+  }
+  function cgResign() { if (CG.over) return; cgEnd('resign'); }
+  function cgEnd(how) {
+    if (CG.over) return; CG.over = true; Pz.busy = true; Pz.done = true; clearTimers(); const stt = how === 'resign' ? 'lose' : cgState() || 'draw'; const c = cgGet(), old = c.L;
+    c.g++; if (stt === 'win') { c.w++; c.L = Math.min(10, c.L + 0.7); } else if (stt === 'lose') { c.l++; c.L = Math.max(1, c.L - (how === 'resign' ? 0.3 : 0.7)); } else { c.d++; c.L = Math.max(1, Math.min(10, c.L + (CG.hl ? 0 : 0.1))); }
+    saveS(); const r = tr(); markDay(); commit(); const msg = how === 'resign' ? t('cg_resigned') : stt === 'win' ? t('cg_win') : stt === 'lose' ? t('cg_lose') : t('cg_draw');
+    coachSay(msg, stt === 'win' ? 'happy' : stt === 'lose' ? 'normal' : 'happy'); void r; cgProg();
+    try { A().Sound.play(stt === 'win' ? 'mate' : 'over'); } catch (e) { /* ignore */ }
+    A().showModal(`<h3>${stt === 'win' ? '🏆' : stt === 'lose' ? '😔' : '🤝'} ${esc(t('cg_over'))}</h3><p>${esc(msg)}</p><p>${t('cg_lvlup')}: ${old.toFixed(1)} → <b>${c.L.toFixed(1)}</b></p><button class="big primary" id="cgA">${t('again')}</button><button class="big" id="cgC">${t('close')}</button>`,
+      (box) => { $('#cgA', box).onclick = () => { A().hideModal(); CG.on = false; renderCoachGame(); A().show('trainScr', true); }; $('#cgC', box).onclick = () => { A().hideModal(); CG.on = false; navTo('cg'); }; });
   }
 
   /* ------------------------------------------------------------------ mode: custom (choose themes, 3 puzzles + 3 attempts a day) */
@@ -458,7 +554,7 @@
       const a = $act(e); if (!a) return; const v = e.target.closest('[data-act]');
       if (a === 'home') return A().show('home'); if (a === 'hub') return navTo('hub'); if (a === 'daily') return openDaily(); if (a === 'league') return navTo('league'); if (a === 'rush') return navTo('rush'); if (a === 'custom') return navTo('custom');
       if (a === 'lgplay') return playLevel(tr().lvl, false); if (a === 'lgpick') return pickLeague(); if (a === 'lgv') { viewLg = +v.dataset.v; A().hideModal && A().hideModal(); return renderLeague(); } if (a === 'lv') { const L = +v.dataset.l; return playLevel(L, L < tr().lvl); }
-      if (a === 'rush3') return openRush(3); if (a === 'rush5') return openRush(5);
+      if (a === 'cg') return navTo('cg'); if (a === 'cgw') return startCoachGame(1); if (a === 'cgb') return startCoachGame(-1); if (a === 'cgr') return startCoachGame(0); if (a === 'rushS') return openRush('s'); if (a === 'rush3') return openRush(3); if (a === 'rush5') return openRush(5);
       if (a === 'cth') { const cs = st().cust, x = v.dataset.v; if (x === 'all') cs.sel = ['all']; else { cs.sel = cs.sel.filter((y) => y !== 'all'); const i = cs.sel.indexOf(x); if (i >= 0) cs.sel.splice(i, 1); else cs.sel.push(x); if (!cs.sel.length) cs.sel = ['all']; } saveS(); return renderCustom(); }
       if (a === 'cdf') { st().cust.diff = v.dataset.v; saveS(); return renderCustom(); }
       if (a === 'cplay') return playCustom();
