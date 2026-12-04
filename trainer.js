@@ -329,7 +329,7 @@
   }
 
   /* ------------------------------------------------------------------ mode: leagues (map of levels, first-try only, 3 attempts a day) */
-  let viewLg = -1;
+  let viewLg = -1, lastCur = -1;
   const needFor = (lvl) => 5 + Math.min(7, Math.floor((lvl - 1) / 20));
   function levelSeq(lvl) { // pool of puzzles near this level's difficulty, stable order
     prep(); const N = SORTED.length; if (!N) return [];
@@ -337,31 +337,67 @@
     for (let d = 0; d < 16 && out.length < 12; d++) { const i = c + (d % 2 ? -((d + 1) >> 1) : d >> 1); if (i >= 0 && i < N) out.push(SORTED[i]); }
     return out.map((p, j) => [hash(lvl * 17 + j), p]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
   }
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.max(0, Math.min(255, Math.round(v * k))); return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, '0')).join(''); };
+  const THEME = [ // ground colour, road, decorations
+    { bg: '#5f8f3b', road: '#a9744a', deco: ['hut', 'tree', 'hut', 'tree'] }, { bg: '#6a8f4a', road: '#cd7f32', deco: ['house', 'tree', 'house', 'tree'] },
+    { bg: '#6f8f98', road: '#c3cad3', deco: ['tower', 'house', 'tower', 'tree'] }, { bg: '#b6a257', road: '#f0c24b', deco: ['dome', 'house', 'dome', 'palm'] },
+    { bg: '#7aa6bb', road: '#7fd6e8', deco: ['spire', 'crystal', 'spire', 'tree'] }, { bg: '#4f7fc4', road: '#5aa7ff', deco: ['crystal', 'tower', 'crystal', 'spire'] },
+    { bg: '#6a4f9c', road: '#c15bff', deco: ['castle', 'tower', 'castle', 'spire'] }, { bg: '#0f9ae0', road: '#ffffff', deco: [] } ];
+  function deco(kind, col) {
+    const w = '#e9dcc3', wd = '#c9b894', d = shade(col, .7), L = shade(col, 1.15), g = '#3f7a2e';
+    const S = {
+      hut: `<path d="M8 40V24l20-14 20 14v16z" fill="${w}"/><path d="M4 26L28 8l24 18z" fill="${d}"/><rect x="23" y="28" width="9" height="12" fill="#6b4a2a"/>`,
+      house: `<rect x="8" y="22" width="40" height="18" fill="${w}"/><path d="M4 24L28 6l24 18z" fill="${col}"/><rect x="12" y="27" width="8" height="8" fill="#6aa9d6"/><rect x="34" y="27" width="8" height="8" fill="#6aa9d6"/><rect x="24" y="28" width="8" height="12" fill="#6b4a2a"/>`,
+      tower: `<rect x="16" y="14" width="24" height="26" fill="${w}"/><path d="M12 14h32l-4-8h-4v4h-4V6h-8v4h-4V6h-4z" fill="${wd}"/><rect x="25" y="22" width="6" height="10" rx="3" fill="#44566a"/><rect x="16" y="14" width="24" height="3" fill="${col}"/>`,
+      dome: `<rect x="10" y="24" width="36" height="16" fill="${w}"/><path d="M10 24a18 18 0 0 1 36 0z" fill="${col}"/><rect x="26" y="4" width="4" height="8" fill="${L}"/><rect x="22" y="28" width="12" height="12" rx="6" fill="#6b4a2a"/>`,
+      spire: `<rect x="18" y="20" width="20" height="20" fill="${w}"/><path d="M14 20L28 0l14 20z" fill="${col}"/><rect x="25" y="27" width="6" height="13" fill="#44566a"/>`,
+      crystal: `<path d="M28 2l14 16-6 22H20L14 18z" fill="${col}"/><path d="M28 2l-6 16 6 22 8-22z" fill="${L}" opacity=".7"/><path d="M14 18h28" stroke="#fff" stroke-opacity=".5"/>`,
+      castle: `<rect x="8" y="18" width="40" height="22" fill="${w}"/><path d="M8 18V8h6v4h6V8h6v4h6V8h6v4h4V8h4v10z" fill="${wd}"/><path d="M22 40V30a6 6 0 0 1 12 0v10z" fill="#44566a"/><path d="M28 0v8" stroke="${col}" stroke-width="2"/><path d="M28 0l10 3-10 3z" fill="${col}"/>`,
+      tree: `<rect x="25" y="28" width="6" height="12" fill="#6b4a2a"/><circle cx="28" cy="20" r="14" fill="${g}"/><circle cx="22" cy="24" r="9" fill="#4f9238"/>`,
+      palm: `<path d="M28 40c-2-10 0-20 2-28" stroke="#8a6a3a" stroke-width="4" fill="none"/><path d="M30 12c-10-8-20-2-22 2M30 12c10-8 18-2 20 2M30 12c-6-12-16-10-18-8M30 12c6-12 16-10 18-8" stroke="#4f9238" stroke-width="5" fill="none" stroke-linecap="round"/>` };
+    return `<svg viewBox="0 0 56 44" class="mdeco">${S[kind] || ''}</svg>`;
+  }
+  function altar(col) {
+    const L = shade(col, 1.2), d = shade(col, .65);
+    return `<svg viewBox="0 0 120 100" class="maltar"><ellipse cx="60" cy="90" rx="52" ry="8" fill="rgba(0,0,0,.25)"/><path d="M12 88l8-12h80l8 12z" fill="#cfc6b3"/><path d="M24 76l8-10h56l8 10z" fill="#e4dccb"/><rect x="42" y="38" width="36" height="28" fill="#efe8d8"/><rect x="38" y="30" width="44" height="10" rx="3" fill="#d6ccb6"/><path d="M42 30c0-12 6-14 18-14s18 2 18 14z" fill="${d}"/><path d="M60 0l10 14-10 14-10-14z" fill="${col}"/><path d="M60 0l-10 14 10 14z" fill="${L}"/><circle cx="60" cy="14" r="22" fill="${col}" opacity=".18"/></svg>`;
+  }
+  function gate() {
+    return `<svg viewBox="0 0 140 110" class="maltar"><ellipse cx="70" cy="102" rx="60" ry="7" fill="rgba(0,0,0,.2)"/><rect x="10" y="30" width="22" height="70" fill="#eef6fb"/><rect x="108" y="30" width="22" height="70" fill="#eef6fb"/><path d="M10 40a60 40 0 0 1 120 0v-14a60 36 0 0 0-120 0z" fill="#d9ecf8"/><path d="M10 34a60 38 0 0 1 120 0" stroke="#fff" stroke-width="10" fill="none"/><circle cx="70" cy="18" r="14" fill="#f6c744" stroke="#e0a21c" stroke-width="3"/><path d="M63 21l7-9 7 9z" fill="#fff"/><rect x="34" y="52" width="72" height="48" fill="#0d6fa8" opacity=".55"/><path d="M70 52v48M34 76h72" stroke="#f6c744" stroke-width="3"/></svg>`;
+  }
   function cloud(kind, label) {
     const col = kind === 'dn' ? ['#f6c744', '#e0a21c'] : kind === 'cur' ? ['#ffffff', '#cfe6f7'] : ['#d9ecf8', '#a9cde6'];
     const body = `<g fill="${col[1]}"><circle cx="24" cy="46" r="15"/><circle cx="56" cy="46" r="15"/><circle cx="40" cy="52" r="17"/></g><g fill="${col[0]}"><circle cx="22" cy="40" r="15"/><circle cx="58" cy="40" r="15"/><circle cx="40" cy="30" r="19"/><circle cx="40" cy="46" r="17"/></g>`;
     const mark = kind === 'dn' ? '<path d="M27 40l9 9 18-20" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' : `<text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="${kind === 'cur' ? '#2a6aa5' : '#5f8fb3'}">${label}</text>`;
     return `<svg viewBox="0 0 80 72" class="cld">${body}${mark}</svg>`;
   }
+  function tile(kind, label, lg) {
+    const c = LGCOL[lg], top = kind === 'dn' ? c : kind === 'cur' ? shade(c, 1.25) : '#9aa3ab', side = shade(top, .62), op = kind === 'lk' ? '.85' : '1';
+    const mark = kind === 'dn' ? '<path d="M28 31l9 9 17-19" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' : `<text x="40" y="39" text-anchor="middle" font-size="22" font-weight="900" fill="${kind === 'cur' ? '#fff' : '#eef1f4'}" stroke="rgba(0,0,0,.35)" stroke-width=".8">${label}</text>`;
+    return `<svg viewBox="0 0 80 72" class="cld" opacity="${op}"><path d="M40 16L74 36 40 56 6 36z" fill="${side}" transform="translate(0 8)"/><path d="M6 44v-8L40 56v8z" fill="${side}"/><path d="M74 44v-8L40 56v8z" fill="${shade(side, .85)}"/><path d="M40 12L74 32 40 52 6 32z" fill="${top}" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>${mark}</svg>`;
+  }
   const PAWN = '<svg viewBox="0 0 40 52" class="mpawn"><ellipse cx="20" cy="48" rx="15" ry="4" fill="rgba(0,0,0,.25)"/><path d="M12 46c0-9 5-12 5-18h6c0 6 5 9 5 18z" fill="#6fae3f"/><circle cx="20" cy="14" r="9" fill="#7cc245"/><ellipse cx="20" cy="27" rx="9" ry="3.5" fill="#5c9a33"/><circle cx="17" cy="11" r="3" fill="#a5dd7a" opacity=".7"/></svg>';
+  const STEP = 86, TOP = 110;
   function renderLeague() {
     prep(); page = 'league'; const r = tr(), s = st(), k = dkey(), lvl = r.lvl, curLg = Math.min(7, Math.floor((lvl - 1) / 20));
-    if (viewLg < 0 || viewLg > curLg) viewLg = curLg;
+    if (viewLg < 0 || viewLg > curLg || lastCur !== curLg) viewLg = curLg; lastCur = curLg;
     const used = s.lgDay && s.lgDay.date === k ? s.lgDay.used : 0, left = Math.max(0, 3 - used), need = needFor(lvl), prog = (s.lgProg && s.lgProg[lvl]) || 0;
-    const cur = viewLg === curLg, X = [50, 70, 50, 30];
-    let nodes = '';
+    const cur = viewLg === curLg, X = [50, 70, 50, 30], TH = THEME[viewLg], legend = viewLg === 7, H = TOP + 20 * STEP + 40;
+    let nodes = '', pts = [], decos = '';
     for (let j = 20; j >= 1; j--) {
-      const L = viewLg * 20 + j, kind = L < lvl ? 'dn' : L === lvl ? 'cur' : 'lk', idx = 20 - j, x = X[j % 4], y = 20 + idx * 86;
+      const L = viewLg * 20 + j, kind = L < lvl ? 'dn' : L === lvl ? 'cur' : 'lk', idx = 20 - j, x = X[j % 4], y = TOP + idx * STEP; pts.push([x, y + 40]);
       const av = kind === 'cur' ? `<div class="mav">${(A().me.photo ? `<img src="${esc(A().me.photo)}" alt="">` : `<b>${esc((A().me.name || '?').slice(0, 1))}</b>`)}</div>${PAWN}` : '';
-      nodes += `<button class="mnode ${kind}" data-act="lv" data-l="${L}" style="left:${x}%;top:${y}px" ${kind === 'lk' ? 'disabled' : ''}>${av}${cloud(kind, j)}</button>`;
+      nodes += `<button class="mnode ${kind}" data-act="lv" data-l="${L}" style="left:${x}%;top:${y}px" ${kind === 'lk' ? 'disabled' : ''}>${av}${legend ? cloud(kind, j) : tile(kind, j, viewLg)}</button>`;
+      if (!legend && j % 2 === 0) { const dx = x >= 50 ? 14 : 86, kd = TH.deco[(j / 2) % TH.deco.length]; decos += `<div class="mdc" style="left:${dx}%;top:${y + 10}px">${deco(kd, LGCOL[viewLg])}</div>`; }
     }
+    let road = ''; if (!legend) { let d = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 1; i < pts.length; i++) { const p0 = pts[i - 1], p1 = pts[i], my = (p0[1] + p1[1]) / 2; d += ` C${p0[0]} ${my} ${p1[0]} ${my} ${p1[0]} ${p1[1]}`; } const rc = TH.road; road = `<svg class="mroad" viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path d="${d}" stroke="${shade(rc, .6)}" stroke-width="34" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round"/><path d="${d}" stroke="${rc}" stroke-width="26" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round"/><path d="${d}" stroke="rgba(255,255,255,.4)" stroke-width="3" stroke-dasharray="3 9" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>`; }
+    const goal = `<div class="mgoal" style="left:50%;top:6px">${legend ? gate() : altar(LGCOL[viewLg])}</div>`;
     const pct = cur ? Math.round((prog / need) * 100) : 100;
     body().innerHTML = `<div class="lgmap"><div class="mhead">${badge(viewLg, viewLg + 1, 34)}<b>${t('lg' + viewLg)}</b></div>
-      <div class="mscroll" id="mScroll"><div class="mfield" style="height:${20 + 20 * 86 + 70}px">${nodes}</div></div>
+      <div class="mscroll" id="mScroll" style="background-color:${TH.bg}"><div class="mfield" style="height:${H}px">${road}${decos}${goal}${nodes}</div></div>
       <div class="mstat"><b>${P().data.pts}</b><span>🔥 ${stats().streak}</span><span>${t('lg_left')}: ${left}/3</span><div class="mbar"><i style="width:${pct}%"></i><em>${cur ? prog + '/' + need : ''}</em></div></div>
       <div class="mfoot"><button class="mlist" data-act="lgpick" aria-label="${t('lg_pick')}">☰</button>${left > 0 && cur ? `<button class="mgo" data-act="lgplay">${t('lg_btn')}</button>` : `<button class="mgo off" disabled>${cur ? t('lg_wait') : t('lg_replay')}</button>`}</div>
       <div class="mhint">${t('lg_intro2')}</div><button class="big ghost" data-act="hub">${t('back')}</button></div>`;
-    const sc = $('#mScroll'); if (sc) { const cy = cur ? 20 + (20 - ((lvl - 1) % 20 + 1)) * 86 : 0; sc.scrollTop = Math.max(0, cy - 150); }
+    const sc = $('#mScroll'); if (sc) { const cy = cur ? TOP + (20 - ((lvl - 1) % 20 + 1)) * STEP : 0; sc.scrollTop = Math.max(0, cy - 170); }
   }
   function pickLeague() {
     const lvl = tr().lvl, curLg = Math.min(7, Math.floor((lvl - 1) / 20)); let h = '';
