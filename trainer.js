@@ -96,17 +96,16 @@
     const brows = mood === 'sad' ? '<path d="M36 40q4-3 8-1M64 40q-4-3-8-1" stroke="#b07a1a" stroke-width="2" fill="none" stroke-linecap="round"/>'
       : mood === 'think' ? '<path d="M36 39q4-3 8-2M56 37q4-1 8 2" stroke="#b07a1a" stroke-width="2" fill="none" stroke-linecap="round"/>'
       : '<path d="M36 39q4-3 8-1M64 39q-4-3-8-1" stroke="#b07a1a" stroke-width="2" fill="none" stroke-linecap="round"/>';
-    return `<svg viewBox="0 0 100 100" class="coachsvg"><defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa6d9"/><stop offset="1" stop-color="#4f77b0"/></linearGradient>
-      <linearGradient id="chair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d774"/><stop offset="1" stop-color="#e0a93a"/></linearGradient></defs>
-      <rect width="100" height="100" fill="url(#cbg)"/>
+    return `<svg viewBox="0 0 100 100" class="coachsvg">
+      <rect width="100" height="100" fill="#8fb3e0"/>
       <g opacity=".22"><rect x="6" y="8" width="12" height="12" fill="#fff"/><rect x="30" y="8" width="12" height="12" fill="#fff"/><rect x="18" y="20" width="12" height="12" fill="#fff"/><rect x="82" y="68" width="12" height="12" fill="#fff"/></g>
-      <path d="M22 52c-4 22 0 38 8 46l40 0c8-8 12-24 8-46c-1-22-14-34-28-34s-27 12-28 34z" fill="url(#chair)"/>
+      <path d="M22 52c-4 22 0 38 8 46l40 0c8-8 12-24 8-46c-1-22-14-34-28-34s-27 12-28 34z" fill="#f0c04f"/>
       <path d="M18 100c1-14 12-20 32-20s31 6 32 20z" fill="#fff" stroke="#d8dee9" stroke-width="1.2"/>
       <path d="M38 80l12 11l12-11l-5-3l-7 7l-7-7z" fill="#eef1f7" stroke="#cfd6e4" stroke-width="1"/>
       <path d="M50 91l-3 8h6z" fill="#e8ecf5"/>
       <rect x="43" y="66" width="14" height="15" rx="5" fill="#f2c8a2"/>
       <ellipse cx="50" cy="48" rx="19.5" ry="22.5" fill="#f8d5b4"/>
-      <path d="M30.5 46c0-17 8-24 19.5-24s19.5 7 19.5 24c-4-9-9-13-12-15c-9 6-19 7-27 15z" fill="url(#chair)"/>
+      <path d="M30.5 46c0-17 8-24 19.5-24s19.5 7 19.5 24c-4-9-9-13-12-15c-9 6-19 7-27 15z" fill="#f0c04f"/>
       <path d="M30 48c2-5 6-9 6-9c-3 7-4 14-1 22c-4-3-6-8-5-13z" fill="#e8b84c"/>
       <ellipse cx="41" cy="48" rx="3.1" ry="3.6" fill="#fff"/><ellipse cx="59" cy="48" rx="3.1" ry="3.6" fill="#fff"/>
       <circle cx="41.4" cy="48.4" r="2.3" fill="#2f6fb5"/><circle cx="59.4" cy="48.4" r="2.3" fill="#2f6fb5"/><circle cx="41.4" cy="48.4" r="1.1" fill="#12213a"/><circle cx="59.4" cy="48.4" r="1.1" fill="#12213a"/><circle cx="42.2" cy="47.4" r=".7" fill="#fff"/><circle cx="60.2" cy="47.4" r=".7" fill="#fff"/>
@@ -115,7 +114,7 @@
       <path d="M50 51c-1 3-1.5 5 .8 5.4" stroke="#d9a47a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
       <circle cx="36" cy="57" r="3.4" fill="#f4a39a" opacity=".5"/><circle cx="64" cy="57" r="3.4" fill="#f4a39a" opacity=".5"/>
       ${mouth}
-      <path d="M33 38c4-11 12-15 17-15c6 0 14 5 17 15c-3-5-8-8-12-9c-5 6-15 9-22 9z" fill="url(#chair)" opacity=".0"/></svg>`;
+      <path d="M33 38c4-11 12-15 17-15c6 0 14 5 17 15c-3-5-8-8-12-9c-5 6-15 9-22 9z" fill="#f0c04f" opacity=".0"/></svg>`;
   }
   const BOARD_MOODS = ['normal', 'happy', 'sad', 'think'];
   window.TrainCoach = { svg: coachSVG, moods: BOARD_MOODS };

@@ -223,7 +223,7 @@
 
   /* ------------------------------------------------------------------ pointer input (tap or drag) */
   (function wireInput() {
-    const box = $('.boardbox');
+    const box = $('#game .boardbox') || $('#board').parentNode;
     let drag = null;
     const sqAt = (x, y) => {
       const r = $('#board').getBoundingClientRect();
