@@ -205,3 +205,23 @@ button.toprow{width:100%;text-align:left;color:inherit}.toprow .go{color:var(--m
   .pzcoach{width:300px;flex-direction:column;align-items:stretch}.pzcoach .cav{width:72px;height:72px}.pzcoach .cbub{max-height:none}.pzcoach .cbub:before{display:none}
 }
 .trprof{margin-top:10px}.trprof .pstats small{font-size:11px}
+
+/* v4.9 league map */
+.lgmap{display:flex;flex-direction:column;height:100%;min-height:0}
+.lgmap .mhead{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;font-size:18px;font-weight:800}
+.mscroll{position:relative;flex:1;min-height:300px;max-height:62vh;overflow-y:auto;border-radius:14px;background-color:#0f9ae0;background-image:linear-gradient(45deg,#0b88cc 25%,transparent 25%,transparent 75%,#0b88cc 75%),linear-gradient(45deg,#0b88cc 25%,transparent 25%,transparent 75%,#0b88cc 75%);background-size:80px 80px;background-position:0 0,40px 40px;-webkit-overflow-scrolling:touch}
+.mfield{position:relative;width:100%}
+.mnode{position:absolute;width:96px;height:86px;margin-left:-48px;background:none;border:0;padding:0}
+.mnode .cld{width:100%;height:100%;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
+.mnode.lk{opacity:.85}.mnode.cur{animation:mbob 1.8s ease-in-out infinite}
+@keyframes mbob{50%{transform:translateY(-4px)}}
+.mpawn{position:absolute;left:50%;top:-34px;width:44px;margin-left:-22px;z-index:2}
+.mav{position:absolute;left:50%;top:-78px;width:40px;height:40px;margin-left:-20px;border-radius:7px;border:3px solid #fff;background:#fff;overflow:hidden;z-index:3;display:flex;align-items:center;justify-content:center;color:#235}
+.mav img{width:100%;height:100%;object-fit:cover}
+.mstat{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 4px 4px;font-weight:700}.mstat b{font-size:22px}
+.mbar{flex-basis:100%;height:14px;border-radius:8px;background:rgba(255,255,255,.15);position:relative;overflow:hidden}.mbar i{display:block;height:100%;background:#ffa24d;border-radius:8px}.mbar em{position:absolute;right:8px;top:-2px;font-size:11px;font-style:normal;color:#fff}
+.mfoot{display:flex;gap:10px;margin:8px 0}
+.mlist{width:56px;border-radius:12px;background:var(--panel);color:var(--text,#fff);font-size:22px}
+.mgo{flex:1;padding:14px;border-radius:12px;background:#6fae3f;color:#fff;font-size:18px;font-weight:800;box-shadow:0 4px 0 #4b8a28}.mgo.off{background:var(--panel);box-shadow:none;opacity:.7;font-size:15px}
+.mhint{font-size:12px;opacity:.7;margin:0 2px 8px;text-align:center}
+.pfail{color:#ff6b5e;font-weight:700}.pgood{color:#7bd04a;font-weight:700}

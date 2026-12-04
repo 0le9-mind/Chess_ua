@@ -42,6 +42,7 @@
       lesson_hanging: 'Урок: перед кожним ходом питайте себе — чи є в суперника незахищена фігура? І чи нема її у вас?', lesson_sacrifice: 'Урок: жертва виправдана, якщо ви бачите конкретний виграш — мат чи більше матеріалу.',
       lesson_quiet: 'Урок: сильні тихі ходи зменшують можливості суперника й готують удар.', lesson_backrank: 'Урок: залишайте для свого короля віконце (хід пішаком h3/g3), щоб не потрапити під такий мат.',
       lesson_promotion: 'Урок: прохідний пішак у ендшпілі часто вирішує долю партії.', lesson_endgame: 'Урок: в ендшпілі король — активна фігура. Ведіть його до центру.', lesson_material: 'Урок: матеріал виграють тактикою — перевіряйте шахи, взяття, загрози.',
+      lg_intro2: 'Кожна задача — з першої спроби. Помилка або підказка — задачу не зараховано, а спроба за сьогодні згоряє. Щодня 3 спроби.', lg_fail: 'Помилка — задачу не зараховано. Подивіться розв’язок і завтра спробуйте знову.', lg_good: 'З першої спроби! Зараховано.', lg_lvlup: 'Рівень пройдено! Бонус +100 очок.', lg_left: 'Спроб сьогодні',  lg_need: 'Зараховано',  lg_noTry: 'На сьогодні спроби закінчились. Повертайтесь завтра!', lg_btn: 'Розв’язуйте головоломки', lg_wait: 'Завтра — нові спроби', lg_pick: 'Ліга', lg_replay: 'Повторення (без очок)', lg_failed_st: 'Не зараховано',
       lg_intro: 'Щодня — три задачі свого рівня. Розв’яжіть усі три, щоб отримати +100 очок і відкрити наступний рівень.', lg_win: 'Три з трьох! Рівень пройдено, бонус +100 очок. Нові задачі будуть завтра.', lg_one: 'Ще {n} {t} на сьогодні. Продовжимо?', daily_win: 'Задачу дня розв’язано! Серія: {n} {d}.', rush_go: 'Готові? Час пішов!', rush_end: 'Чудова спроба! Тренуйтеся щодня — і результат зросте.',
       cust_over: 'Спроби закінчилися. Не засмучуйтеся — завтра нова добірка.', cust_win: 'Добірку виконано! Чудова робота.'
     },
@@ -78,6 +79,7 @@
       lesson_hanging: 'Lesson: before each move ask — does the opponent have a loose piece? And do I?', lesson_sacrifice: 'Lesson: a sacrifice is justified when you see a concrete win — mate or more material.',
       lesson_quiet: 'Lesson: strong quiet moves limit the opponent and prepare the strike.', lesson_backrank: 'Lesson: give your own king a flight square (h3/g3) to avoid this mate.',
       lesson_promotion: 'Lesson: a passed pawn often decides the endgame.', lesson_endgame: 'Lesson: in the endgame the king is an active piece. Bring it to the centre.', lesson_material: 'Lesson: material is won by tactics — check checks, captures, threats.',
+      lg_intro2: 'Every puzzle must be solved on the first try. A mistake or a hint means it does not count, and the attempt is spent. 3 attempts per day.', lg_fail: 'Mistake — the puzzle does not count. Study the solution and try again tomorrow.', lg_good: 'First try! Counted.', lg_lvlup: 'Level cleared! Bonus +100 points.', lg_left: 'Attempts today', lg_need: 'Counted', lg_noTry: 'No attempts left today. Come back tomorrow!', lg_btn: 'Solve puzzles', lg_wait: 'New attempts tomorrow', lg_pick: 'League', lg_replay: 'Replay (no points)', lg_failed_st: 'Not counted',
       lg_intro: 'Every day: three puzzles of your level. Solve all three to earn +100 points and unlock the next level.', lg_win: 'Three out of three! Level cleared, bonus +100 points. New puzzles tomorrow.', lg_one: '{n} more {t} today. Continue?', daily_win: 'Daily puzzle solved! Streak: {n} {d}.', rush_go: 'Ready? Time is running!', rush_end: 'Great run! Train every day and the score will grow.',
       cust_over: 'Out of attempts. Do not worry — a new set tomorrow.', cust_win: 'Set completed! Great job.'
     },
@@ -240,7 +242,7 @@
   }
   function setNext(on) { const b = $('#pzNext'); if (b) { b.hidden = !on; b.textContent = (Pz.opts && Pz.opts.nextLabel) || t('next'); } const h = $('#pzHint'); if (h) h.hidden = on || !!(Pz.opts && Pz.opts.noHint); }
   function hint() {
-    if (Pz.done || Pz.busy) return; Pz.hints++; const mv = Pz.bd.findMove(Pz.p.s[Pz.idx]); if (!mv) return;
+    if (Pz.done || Pz.busy) return; Pz.hints++; if (Pz.opts && Pz.opts.onHint) Pz.opts.onHint(); const mv = Pz.bd.findMove(Pz.p.s[Pz.idx]); if (!mv) return;
     if (Pz.hintLv === 0) { Pz.hintLv = 1; Pz.hintFrom = C.mFrom(mv); Pz.hintTo = -1; coachSay(hintText(Pz.p) + ' ' + t('h1_on'), 'think'); }
     else { Pz.hintLv = 2; Pz.hintFrom = C.mFrom(mv); Pz.hintTo = C.mTo(mv); coachSay(t('h2'), 'think'); }
     paint();
@@ -284,12 +286,12 @@
   function coachCard(text, mood) { return `<div class="coach"><div class="cav" data-mood="${mood || 'happy'}">${coachSVG(mood || 'happy')}</div><div class="cbub">${esc(text)}</div></div>`; }
   function renderHub() {
     prep(); page = 'hub'; const s = stats(), k = dkey(), dailyDone = !!tr().dly[k], lvl = tr().lvl, lg = Math.min(7, Math.floor((lvl - 1) / 20)), lk = ((lvl - 1) % 20) + 1;
-    const lgState = st().lgDay && st().lgDay.date === k && st().lgDay.lvl === lvl ? st().lgDay.done.filter(Boolean).length : 0, lgLocked = st().lgFin === k;
+    const lgUsed = st().lgDay && st().lgDay.date === k ? st().lgDay.used : 0;
     const g = pick(TX[lang()].greet) + (s.streak > 1 ? ' ' + t('greetStreak', { n: s.streak, d: dayWord(s.streak) }) : '');
     body().innerHTML = `<h2 class="title">${t('title')}</h2>${coachCard(g, 'happy')}
       <div class="trstats"><div><b>🔥 ${s.streak}</b><small>${t('streak')}</small></div><div><b>📅 ${s.days}</b><small>${t('days')}</small></div><div><b>🧩 ${s.sol}</b><small>${t('solved')}</small></div></div>
       <button class="trcard" data-act="daily"><i>${IC.daily}</i><span><b>${t('daily')}</b><small>${dailyDone ? t('doneToday') : t('dailySub')}</small></span><em class="${dailyDone ? 'ok' : ''}">${dailyDone ? '✓' : '›'}</em></button>
-      <button class="trcard" data-act="league"><i>${IC.puzzles}</i><span><b>${t('puzzles')}</b><small>${t('lg' + lg)} · ${t('level')} ${lk}/20 · ${lgLocked ? t('doneToday') : t('todayN') + ' ' + lgState + '/3'}</small></span><em>${badge(lg, lk, 30)}</em></button>
+      <button class="trcard" data-act="league"><i>${IC.puzzles}</i><span><b>${t('puzzles')}</b><small>${t('lg' + lg)} · ${t('level')} ${lk}/20 · ${t('lg_left')}: ${3 - lgUsed}/3</small></span><em>${badge(lg, lk, 30)}</em></button>
       <button class="trcard" data-act="rush"><i>${IC.rush}</i><span><b>${t('rush')}</b><small>${t('best')}: 3 ${t('min')} — ${s.r3} · 5 ${t('min')} — ${s.r5}</small></span><em>›</em></button>
       <button class="trcard" data-act="custom"><i>${IC.custom}</i><span><b>${t('custom')}</b><small>${t('customRules').split('.')[0]}.</small></span><em>›</em></button>
       <button class="big ghost" data-act="home">${t('back')}</button>`;
@@ -312,39 +314,74 @@
     $('#pzNext').onclick = () => navTo('hub'); $('#pzHint').onclick = hint;
   }
 
-  /* ------------------------------------------------------------------ mode: leagues (20 levels, 3 puzzles a day, +100) */
+  /* ------------------------------------------------------------------ mode: leagues (map of levels, first-try only, 3 attempts a day) */
+  let viewLg = -1;
+  const needFor = (lvl) => 5 + Math.min(7, Math.floor((lvl - 1) / 20));
+  function levelSeq(lvl) { // pool of puzzles near this level's difficulty, stable order
+    prep(); const N = SORTED.length; if (!N) return [];
+    const c = Math.floor(((lvl - 1) * N) / 160), out = [];
+    for (let d = 0; d < 16 && out.length < 12; d++) { const i = c + (d % 2 ? -((d + 1) >> 1) : d >> 1); if (i >= 0 && i < N) out.push(SORTED[i]); }
+    return out.map((p, j) => [hash(lvl * 17 + j), p]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+  }
+  function cloud(kind, label) {
+    const col = kind === 'dn' ? ['#f6c744', '#e0a21c'] : kind === 'cur' ? ['#ffffff', '#cfe6f7'] : ['#d9ecf8', '#a9cde6'];
+    const body = `<g fill="${col[1]}"><circle cx="24" cy="46" r="15"/><circle cx="56" cy="46" r="15"/><circle cx="40" cy="52" r="17"/></g><g fill="${col[0]}"><circle cx="22" cy="40" r="15"/><circle cx="58" cy="40" r="15"/><circle cx="40" cy="30" r="19"/><circle cx="40" cy="46" r="17"/></g>`;
+    const mark = kind === 'dn' ? '<path d="M27 40l9 9 18-20" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' : `<text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="${kind === 'cur' ? '#2a6aa5' : '#5f8fb3'}">${label}</text>`;
+    return `<svg viewBox="0 0 80 72" class="cld">${body}${mark}</svg>`;
+  }
+  const PAWN = '<svg viewBox="0 0 40 52" class="mpawn"><ellipse cx="20" cy="48" rx="15" ry="4" fill="rgba(0,0,0,.25)"/><path d="M12 46c0-9 5-12 5-18h6c0 6 5 9 5 18z" fill="#6fae3f"/><circle cx="20" cy="14" r="9" fill="#7cc245"/><ellipse cx="20" cy="27" rx="9" ry="3.5" fill="#5c9a33"/><circle cx="17" cy="11" r="3" fill="#a5dd7a" opacity=".7"/></svg>';
   function renderLeague() {
-    prep(); page = 'league'; const r = tr(), k = dkey(), lvl = r.lvl, lg = Math.min(7, Math.floor((lvl - 1) / 20)), lk = ((lvl - 1) % 20) + 1;
-    const ld = st().lgDay && st().lgDay.date === k && st().lgDay.lvl === lvl ? st().lgDay : { done: [0, 0, 0] }, locked = st().lgFin === k, doneN = ld.done.filter(Boolean).length;
-    let rows = '';
-    for (let i = 0; i < 8; i++) {
-      let dots = ''; for (let j = 1; j <= 20; j++) { const L = i * 20 + j; const cls = L < lvl ? 'dn' : L === lvl ? 'cur' : 'lk'; dots += `<button class="lvdot ${cls}" data-act="lv" data-l="${L}" ${L > lvl ? 'disabled' : ''}>${j}</button>`; }
-      rows += `<div class="lgrow"><div class="lghead">${badge(i, i + 1, 34)}<b>${t('lg' + i)}</b></div><div class="lvgrid">${dots}</div></div>`;
+    prep(); page = 'league'; const r = tr(), s = st(), k = dkey(), lvl = r.lvl, curLg = Math.min(7, Math.floor((lvl - 1) / 20));
+    if (viewLg < 0 || viewLg > curLg) viewLg = curLg;
+    const used = s.lgDay && s.lgDay.date === k ? s.lgDay.used : 0, left = Math.max(0, 3 - used), need = needFor(lvl), prog = (s.lgProg && s.lgProg[lvl]) || 0;
+    const cur = viewLg === curLg, X = [50, 70, 50, 30];
+    let nodes = '';
+    for (let j = 20; j >= 1; j--) {
+      const L = viewLg * 20 + j, kind = L < lvl ? 'dn' : L === lvl ? 'cur' : 'lk', idx = 20 - j, x = X[j % 4], y = 20 + idx * 86;
+      const av = kind === 'cur' ? `<div class="mav">${(A().me.photo ? `<img src="${esc(A().me.photo)}" alt="">` : `<b>${esc((A().me.name || '?').slice(0, 1))}</b>`)}</div>${PAWN}` : '';
+      nodes += `<button class="mnode ${kind}" data-act="lv" data-l="${L}" style="left:${x}%;top:${y}px" ${kind === 'lk' ? 'disabled' : ''}>${av}${cloud(kind, j)}</button>`;
     }
-    body().innerHTML = `<h2 class="title">${t('puzzles')}</h2>${coachCard(locked ? t('comeBack') : t('lg_intro'), locked ? 'happy' : 'normal')}
-      <div class="lgnow">${badge(lg, lk, 52)}<div><b>${t('lg' + lg)} · ${t('level')} ${lk}</b><small>${t('todayN')}: ${locked ? '3/3' : doneN + '/3'} · ${t('bonus')} +100</small></div></div>
-      ${locked ? `<button class="big" disabled>${t('comeBack')}</button>` : `<button class="big primary" data-act="lgplay">${doneN ? t('continue') : t('play')}</button>`}${rows}
-      <button class="big ghost" data-act="hub">${t('back')}</button>`;
+    const pct = cur ? Math.round((prog / need) * 100) : 100;
+    body().innerHTML = `<div class="lgmap"><div class="mhead">${badge(viewLg, viewLg + 1, 34)}<b>${t('lg' + viewLg)}</b></div>
+      <div class="mscroll" id="mScroll"><div class="mfield" style="height:${20 + 20 * 86 + 70}px">${nodes}</div></div>
+      <div class="mstat"><b>${P().data.pts}</b><span>🔥 ${stats().streak}</span><span>${t('lg_left')}: ${left}/3</span><div class="mbar"><i style="width:${pct}%"></i><em>${cur ? prog + '/' + need : ''}</em></div></div>
+      <div class="mfoot"><button class="mlist" data-act="lgpick" aria-label="${t('lg_pick')}">☰</button>${left > 0 && cur ? `<button class="mgo" data-act="lgplay">${t('lg_btn')}</button>` : `<button class="mgo off" disabled>${cur ? t('lg_wait') : t('lg_replay')}</button>`}</div>
+      <div class="mhint">${t('lg_intro2')}</div><button class="big ghost" data-act="hub">${t('back')}</button></div>`;
+    const sc = $('#mScroll'); if (sc) { const cy = cur ? 20 + (20 - ((lvl - 1) % 20 + 1)) * 86 : 0; sc.scrollTop = Math.max(0, cy - 150); }
+  }
+  function pickLeague() {
+    const lvl = tr().lvl, curLg = Math.min(7, Math.floor((lvl - 1) / 20)); let h = '';
+    for (let i = 0; i <= curLg; i++) h += `<button class="big ${i === viewLg ? 'primary' : 'ghost'}" data-v="${i}">${t('lg' + i)}</button>`;
+    A().showModal(`<h3>${t('lg_pick')}</h3>${h}<button class="big" id="lgX">${t('close')}</button>`, (box) => {
+      box.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => { viewLg = +b.dataset.v; A().hideModal(); renderLeague(); }; });
+      box.querySelector('#lgX').onclick = () => A().hideModal();
+    });
   }
   function playLevel(lvl, replay) {
-    const set = levelSet(lvl), k = dkey(), s = st(); if (!set.length) return;
-    if (!replay) { if (!s.lgDay || s.lgDay.date !== k || s.lgDay.lvl !== lvl) { s.lgDay = { date: k, lvl, done: [0, 0, 0] }; saveS(); } }
-    const done = replay ? [0, 0, 0] : s.lgDay.done; const i = done.findIndex((x) => !x); if (i < 0) return;
-    const dots = () => '<span class="pdots">' + done.map((x, j) => `<i class="${x ? 'on' : j === done.findIndex((y) => !y) ? 'cur' : ''}"></i>`).join('') + '</span>';
-    const lg = Math.min(7, Math.floor((lvl - 1) / 20)), lk = ((lvl - 1) % 20) + 1;
-    pzStart(set[i], { title: `${t('lg' + lg)} · ${t('level')} ${lk}`, backTo: 'league', prog: dots(), nextLabel: t('next'),
-      onSolved: () => {
-        done[i] = 1; if (!replay) { const r = tr(); r.sol++; markDay(); saveS(); }
-        $('#pzProg').innerHTML = dots();
-        const left = done.filter((x) => !x).length;
-        if (!replay && left === 0) {
-          const r = tr(); const added = P().award('lg:' + lvl, 100); if (lvl === r.lvl) r.lvl = Math.min(160, r.lvl + 1); s.lgFin = k; saveS(); commit();
-          coachSay(t('lg_win'), 'happy'); $('#pzNext').textContent = t('close'); $('#pzNext').onclick = () => navTo('league');
-          if (added) A().toast('+100 ' + t('pts'));
-        } else if (replay && left === 0) { $('#pzNext').textContent = t('close'); $('#pzNext').onclick = () => navTo('league'); }
-        else { coachSay(t('lg_one', { n: left, t: lang() === 'en' ? 'puzzles' : left === 1 ? 'задача' : 'задачі' }), 'happy'); $('#pzNext').onclick = () => playLevel(lvl, replay); }
+    const s = st(), k = dkey(), seq = levelSeq(lvl); if (!seq.length) return;
+    s.lgTry = s.lgTry || {}; s.lgProg = s.lgProg || {}; let p;
+    if (replay) p = seq[hash(Date.now() >> 10) % seq.length];
+    else {
+      if (!s.lgDay || s.lgDay.date !== k) s.lgDay = { date: k, used: 0 };
+      if (s.lgDay.used >= 3) { A().toast(t('lg_noTry')); return renderLeague(); }
+      const n = s.lgTry[lvl] || 0; p = seq[n % seq.length]; s.lgTry[lvl] = n + 1; s.lgDay.used++; saveS();
+    }
+    const lg = Math.min(7, Math.floor((lvl - 1) / 20)), lk = ((lvl - 1) % 20) + 1; let failed = false;
+    const markFail = () => { if (failed || replay) return; failed = true; $('#pzProg').innerHTML = '<span class="pfail">✗ ' + t('lg_failed_st') + '</span>'; };
+    pzStart(p, { title: `${t('lg' + lg)} · ${t('level')} ${lk}`, backTo: 'league', nextLabel: t('close'), prog: replay ? t('lg_replay') : '',
+      onWrong: () => { markFail(); coachSay(t('lg_fail'), 'sad'); },
+      onHint: markFail,
+      onSolved: (res) => {
+        $('#pzNext').onclick = () => navTo('league');
+        if (replay) return;
+        const r = tr(); r.sol++; markDay();
+        if (failed || res.mistakes || res.hints) { saveS(); commit(); coachSay(t('lg_fail'), 'sad'); return; }
+        s.lgProg[lvl] = (s.lgProg[lvl] || 0) + 1; const need = needFor(lvl); let msg = t('lg_good');
+        $('#pzProg').innerHTML = `<span class="pgood">✓ ${s.lgProg[lvl]}/${need}</span>`;
+        if (s.lgProg[lvl] >= need) { const added = P().award('lg:' + lvl, 100); if (lvl === r.lvl) r.lvl = Math.min(160, r.lvl + 1); msg = t('lg_lvlup'); if (added) A().toast('+100 ' + t('pts')); }
+        saveS(); commit(); coachSay(msg, 'happy');
       } });
-    $('#pzNext').onclick = () => playLevel(lvl, replay); $('#pzHint').onclick = hint;
+    $('#pzNext').onclick = () => navTo('league'); $('#pzHint').onclick = hint;
   }
 
   /* ------------------------------------------------------------------ mode: puzzle rush (3 / 5 min, 3 strikes) */
@@ -420,7 +457,7 @@
     tb.addEventListener('click', (e) => {
       const a = $act(e); if (!a) return; const v = e.target.closest('[data-act]');
       if (a === 'home') return A().show('home'); if (a === 'hub') return navTo('hub'); if (a === 'daily') return openDaily(); if (a === 'league') return navTo('league'); if (a === 'rush') return navTo('rush'); if (a === 'custom') return navTo('custom');
-      if (a === 'lgplay') return playLevel(tr().lvl, false); if (a === 'lv') { const L = +v.dataset.l; return playLevel(L, L < tr().lvl); }
+      if (a === 'lgplay') return playLevel(tr().lvl, false); if (a === 'lgpick') return pickLeague(); if (a === 'lgv') { viewLg = +v.dataset.v; A().hideModal && A().hideModal(); return renderLeague(); } if (a === 'lv') { const L = +v.dataset.l; return playLevel(L, L < tr().lvl); }
       if (a === 'rush3') return openRush(3); if (a === 'rush5') return openRush(5);
       if (a === 'cth') { const cs = st().cust, x = v.dataset.v; if (x === 'all') cs.sel = ['all']; else { cs.sel = cs.sel.filter((y) => y !== 'all'); const i = cs.sel.indexOf(x); if (i >= 0) cs.sel.splice(i, 1); else cs.sel.push(x); if (!cs.sel.length) cs.sel = ['all']; } saveS(); return renderCustom(); }
       if (a === 'cdf') { st().cust.diff = v.dataset.v; saveS(); return renderCustom(); }
