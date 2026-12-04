@@ -1,0 +1,434 @@
+/* trainer.js - "Тренування": daily puzzle, league puzzles, puzzle rush, custom puzzles, coach Mar'yana. Needs tchess.js, puzzles.js, store.js, window.__app (set by app.js). */
+(function () {
+  'use strict';
+  const C = window.TChess, Store = window.Store, safe = Store.safe;
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const A = () => window.__app;
+  const lang = () => (A() && A().lang()) || 'uk';
+
+  /* ------------------------------------------------------------------ texts (uk / en) */
+  const TX = {
+    uk: {
+      title: 'Тренування', daily: 'Щоденне тренування', dailySub: 'Одна задача на день', puzzles: 'Головоломки', rush: 'Головоломкоманія', custom: 'Власні головоломки',
+      streak: 'Серія', days: 'Днів тренувань', solved: 'Розв’язано', back: 'Назад', hint: 'Підказка', next: 'Далі', again: 'Ще раз', close: 'Закрити', start: 'Почати', play: 'Грати', continue: 'Продовжити',
+      doneToday: 'Сьогодні виконано ✓', newToday: 'Нова задача', todayN: 'Сьогодні', level: 'Рівень', league: 'Ліга', levelDone: 'Пройдено', comeBack: 'Повертайтеся завтра за новими задачами.', bonus: 'Бонус',
+      best: 'Рекорд', min: 'хв', strikes: 'Помилки', score: 'Результат', mins3: '3 хвилини', mins5: '5 хвилин', rushRules: 'Розв’язуйте якнайбільше задач. Три помилки — і гру закінчено. Кожна задача — одне очко. Складність росте.',
+      customRules: 'Оберіть, що має бути в задачах. На день — три задачі й три спроби. Якщо спроби закінчилися раніше, гра завершується.', themes: 'Теми', all: 'Усі', diff: 'Складність', dEasy: 'Легко', dMid: 'Середньо', dHard: 'Складно', dAny: 'Будь-яка',
+      lives: 'Спроби', todaySet: 'Добірка на сьогодні', newSet: 'Нова добірка', setDone: 'Добірку виконано', setOver: 'Спроби закінчилися',
+      dayN: 'день', gameOver: 'Гру завершено', timeUp: 'Час вийшов', solvedN: 'Розв’язано задач', newRecord: 'Новий рекорд!', pts: 'очок', white: 'білі', black: 'чорні',
+      th_mate1: 'Мат в 1 хід', th_mate2: 'Мат у 2 ходи', th_mate3: 'Мат у 3 ходи', th_fork: 'Вилка', th_hanging: 'Незахищена фігура', th_sacrifice: 'Жертва', th_quiet: 'Тихий хід', th_backrank: 'Мат на останній горизонталі', th_promotion: 'Перетворення пішака', th_endgame: 'Ендшпіль', th_material: 'Виграш матеріалу',
+      lg0: 'Дерев’яна', lg1: 'Бронзова', lg2: 'Срібна', lg3: 'Золота', lg4: 'Платинова', lg5: 'Діамантова', lg6: 'Чемпіонська', lg7: 'Легенда',
+      greet: ['Привіт! Я Мар’яна, ваш тренер. Сьогодні потренуємося?', 'Добре, що ви тут! Кожна розв’язана задача робить вас сильнішим гравцем.', 'Привіт! Шахи люблять регулярність — навіть одна задача на день дає результат.'],
+      greetStreak: 'Уже {n} {d} поспіль — так тримати!',
+      // coach lines
+      i_mate1: 'Мат в один хід. Ходять {side}. Шукайте хід, після якого королю суперника нікуди йти, і ніхто не може закрити чи побити шах.',
+      i_mate2: 'Мат у два ходи. Ходять {side}. Часто починають із шаху або тихого ходу, після якого захисту вже немає.',
+      i_mate3: 'Мат у три ходи. Ходять {side}. Рахуйте форсовані шахи й відрізайте королю шляхи відходу.',
+      i_backrank: 'Король суперника замурований власними пішаками. Ходять {side}. Скористайтеся цим на останній горизонталі.',
+      i_fork: 'Ходять {side}. Знайдіть хід, який нападає одразу на дві цінні фігури — це вилка. Суперник встигне врятувати лише одну.',
+      i_sacrifice: 'Ходять {side}. Інколи треба віддати матеріал, щоб здобути більше. Знайдіть жертву, яка виграє партію.',
+      i_hanging: 'Ходять {side}. Одна з фігур суперника стоїть без захисту. Знайдіть її, але спершу перевірте, чи нема підступу.',
+      i_promotion: 'Ходять {side}. Пішак близько до кінця дошки — це серйозна сила. Допоможіть йому стати ферзем.',
+      i_quiet: 'Ходять {side}. Тут сильний хід — тихий: без шаху й без взяття. Подумайте, що загрожує суперник і що він не встигне.',
+      i_endgame: 'Ендшпіль: кожен хід на вагу золота. Ходять {side}. Знайдіть найточніший хід.',
+      i_material: 'Ходять {side}. Знайдіть хід, який виграє матеріал. Перевірте шахи, взяття й загрози.',
+      h1_mate: 'Підказка: перевірте всі шахи. Найчастіше мат починається з них.', h1_fork: 'Підказка: який хід нападає на дві фігури одночасно?', h1_hanging: 'Підказка: яка фігура суперника нічим не захищена?',
+      h1_sacrifice: 'Підказка: розгляньте хід, що віддає матеріал, але відкриває лінію чи король.', h1_quiet: 'Підказка: шукайте спокійний хід, після якого загроза не має відповіді.', h1_promotion: 'Підказка: пішак має дійти до останньої горизонталі.', h1_def: 'Підказка: подивіться на підсвічену фігуру — саме нею треба ходити.', h1_on: 'Я підсвітила фігуру, якою варто ходити.',
+      h2: 'Тепер подивіться, куди саме вона піде.',
+      ok1: ['Так! Рухаємося далі.', 'Правильно!', 'Гарний хід! Дивимося, що відповість суперник.', 'Саме так.'], ok_last: ['Блискуче! Задачу розв’язано.', 'Чудово! Так тримати.', 'Бездоганно! Ви знайшли головну ідею.'],
+      bad: ['Не зовсім. Подумайте ще: які є шахи, взяття та загрози?', 'Ні, цей хід не веде до мети. Спробуйте інший.', 'Майже! Але є точніший хід.'],
+      opp: 'Суперник відповів. Ваш хід.',
+      lesson_mate: 'Урок: перед кожним ходом перевіряйте шахи, взяття і загрози. Так знаходять мат.', lesson_fork: 'Урок: вилка найкраще працює конем, але її може створити будь-яка фігура. Шукайте поля, з яких видно дві цілі.',
+      lesson_hanging: 'Урок: перед кожним ходом питайте себе — чи є в суперника незахищена фігура? І чи нема її у вас?', lesson_sacrifice: 'Урок: жертва виправдана, якщо ви бачите конкретний виграш — мат чи більше матеріалу.',
+      lesson_quiet: 'Урок: сильні тихі ходи зменшують можливості суперника й готують удар.', lesson_backrank: 'Урок: залишайте для свого короля віконце (хід пішаком h3/g3), щоб не потрапити під такий мат.',
+      lesson_promotion: 'Урок: прохідний пішак у ендшпілі часто вирішує долю партії.', lesson_endgame: 'Урок: в ендшпілі король — активна фігура. Ведіть його до центру.', lesson_material: 'Урок: матеріал виграють тактикою — перевіряйте шахи, взяття, загрози.',
+      lg_intro: 'Щодня — три задачі свого рівня. Розв’яжіть усі три, щоб отримати +100 очок і відкрити наступний рівень.', lg_win: 'Три з трьох! Рівень пройдено, бонус +100 очок. Нові задачі будуть завтра.', lg_one: 'Ще {n} {t} на сьогодні. Продовжимо?', daily_win: 'Задачу дня розв’язано! Серія: {n} {d}.', rush_go: 'Готові? Час пішов!', rush_end: 'Чудова спроба! Тренуйтеся щодня — і результат зросте.',
+      cust_over: 'Спроби закінчилися. Не засмучуйтеся — завтра нова добірка.', cust_win: 'Добірку виконано! Чудова робота.'
+    },
+    en: {
+      title: 'Training', daily: 'Daily training', dailySub: 'One puzzle a day', puzzles: 'Puzzles', rush: 'Puzzle Rush', custom: 'Custom puzzles',
+      streak: 'Streak', days: 'Training days', solved: 'Solved', back: 'Back', hint: 'Hint', next: 'Next', again: 'Again', close: 'Close', start: 'Start', play: 'Play', continue: 'Continue',
+      doneToday: 'Done today ✓', newToday: 'New puzzle', todayN: 'Today', level: 'Level', league: 'League', levelDone: 'Completed', comeBack: 'Come back tomorrow for new puzzles.', bonus: 'Bonus',
+      best: 'Best', min: 'min', strikes: 'Mistakes', score: 'Score', mins3: '3 minutes', mins5: '5 minutes', rushRules: 'Solve as many puzzles as you can. Three mistakes and it is over. Each puzzle is one point. Difficulty rises.',
+      customRules: 'Choose what the puzzles should contain. Each day: three puzzles and three attempts. If the attempts run out early, the run ends.', themes: 'Themes', all: 'All', diff: 'Difficulty', dEasy: 'Easy', dMid: 'Medium', dHard: 'Hard', dAny: 'Any',
+      lives: 'Attempts', todaySet: 'Today’s set', newSet: 'New set', setDone: 'Set completed', setOver: 'Out of attempts',
+      dayN: 'day', gameOver: 'Game over', timeUp: 'Time is up', solvedN: 'Puzzles solved', newRecord: 'New record!', pts: 'pts', white: 'White', black: 'Black',
+      th_mate1: 'Mate in 1', th_mate2: 'Mate in 2', th_mate3: 'Mate in 3', th_fork: 'Fork', th_hanging: 'Loose piece', th_sacrifice: 'Sacrifice', th_quiet: 'Quiet move', th_backrank: 'Back-rank mate', th_promotion: 'Promotion', th_endgame: 'Endgame', th_material: 'Win material',
+      lg0: 'Wood', lg1: 'Bronze', lg2: 'Silver', lg3: 'Gold', lg4: 'Platinum', lg5: 'Diamond', lg6: 'Champion', lg7: 'Legend',
+      greet: ['Hi! I am Maryana, your coach. Shall we train today?', 'Glad you are here! Every solved puzzle makes you a stronger player.', 'Hello! Chess loves regularity — even one puzzle a day gives results.'],
+      greetStreak: '{n} {d} in a row — keep it up!',
+      i_mate1: 'Mate in one. {side} to move. Look for the move after which the enemy king has nowhere to go and the check cannot be blocked or captured.',
+      i_mate2: 'Mate in two. {side} to move. Often it starts with a check or a quiet move that leaves no defence.',
+      i_mate3: 'Mate in three. {side} to move. Count the forcing checks and cut off the king’s escape squares.',
+      i_backrank: 'The enemy king is boxed in by its own pawns. {side} to move. Use the back rank.',
+      i_fork: '{side} to move. Find the move that attacks two valuable pieces at once — a fork. The opponent can only save one.',
+      i_sacrifice: '{side} to move. Sometimes you must give material to gain more. Find the winning sacrifice.',
+      i_hanging: '{side} to move. One of the enemy pieces is undefended. Find it — but check for tricks first.',
+      i_promotion: '{side} to move. A pawn close to the last rank is a real force. Help it become a queen.',
+      i_quiet: '{side} to move. The strong move here is quiet: no check, no capture. Think about what the opponent threatens and cannot stop.',
+      i_endgame: 'Endgame: every move counts. {side} to move. Find the most accurate move.',
+      i_material: '{side} to move. Find the move that wins material. Check checks, captures and threats.',
+      h1_mate: 'Hint: check every check. Mate usually starts with one.', h1_fork: 'Hint: which move attacks two pieces at once?', h1_hanging: 'Hint: which enemy piece is not defended?',
+      h1_sacrifice: 'Hint: consider a move that gives up material but opens a line or the king.', h1_quiet: 'Hint: look for a calm move after which the threat cannot be met.', h1_promotion: 'Hint: the pawn must reach the last rank.', h1_def: 'Hint: look at the highlighted piece — it makes the move.', h1_on: 'I highlighted the piece you should move.',
+      h2: 'Now look where exactly it should go.',
+      ok1: ['Yes! Let us go on.', 'Correct!', 'Nice move! Let us see the reply.', 'Exactly.'], ok_last: ['Brilliant! Puzzle solved.', 'Great! Keep it up.', 'Flawless! You found the key idea.'],
+      bad: ['Not quite. Think again: which checks, captures and threats exist?', 'No, that move does not lead anywhere. Try another.', 'Close! But there is a more accurate move.'],
+      opp: 'The opponent replied. Your move.',
+      lesson_mate: 'Lesson: before every move check checks, captures and threats. That is how mates are found.', lesson_fork: 'Lesson: knights fork best, but any piece can. Look for squares that see two targets.',
+      lesson_hanging: 'Lesson: before each move ask — does the opponent have a loose piece? And do I?', lesson_sacrifice: 'Lesson: a sacrifice is justified when you see a concrete win — mate or more material.',
+      lesson_quiet: 'Lesson: strong quiet moves limit the opponent and prepare the strike.', lesson_backrank: 'Lesson: give your own king a flight square (h3/g3) to avoid this mate.',
+      lesson_promotion: 'Lesson: a passed pawn often decides the endgame.', lesson_endgame: 'Lesson: in the endgame the king is an active piece. Bring it to the centre.', lesson_material: 'Lesson: material is won by tactics — check checks, captures, threats.',
+      lg_intro: 'Every day: three puzzles of your level. Solve all three to earn +100 points and unlock the next level.', lg_win: 'Three out of three! Level cleared, bonus +100 points. New puzzles tomorrow.', lg_one: '{n} more {t} today. Continue?', daily_win: 'Daily puzzle solved! Streak: {n} {d}.', rush_go: 'Ready? Time is running!', rush_end: 'Great run! Train every day and the score will grow.',
+      cust_over: 'Out of attempts. Do not worry — a new set tomorrow.', cust_win: 'Set completed! Great job.'
+    },
+  };
+  const t = (k, p) => { let s = (TX[lang()][k] != null ? TX[lang()][k] : TX.uk[k]); if (s == null) return k; if (typeof s === 'string' && p) for (const x in p) s = s.split('{' + x + '}').join(p[x]); return s; };
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const dayWord = (n) => (lang() === 'en' ? (n === 1 ? 'day' : 'days') : n === 1 ? 'день' : n < 5 ? 'дні' : 'днів');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ------------------------------------------------------------------ coach: Maryana (own SVG drawing) */
+  function coachSVG(mood) {
+    const mouth = mood === 'happy' ? '<path d="M41 61q9 9 18 0q-9 3-18 0z" fill="#b3303f" stroke="#8d2230" stroke-width="1" stroke-linejoin="round"/><path d="M43.5 61.6q6.5 2 13 0" stroke="#fff" stroke-width="1.6" fill="none"/>'
+      : mood === 'sad' ? '<path d="M42 64q8-6 16 0" stroke="#a63a46" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      : mood === 'think' ? '<path d="M43 63q7 2.5 14 0" stroke="#a63a46" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      : '<path d="M42 61q8 6.5 16 0" stroke="#a63a46" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    const brows = mood === 'sad' ? '<path d="M36 40q4-3 8-1M64 40q-4-3-8-1" stroke="#b07a1a" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      : mood === 'think' ? '<path d="M36 39q4-3 8-2M56 37q4-1 8 2" stroke="#b07a1a" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      : '<path d="M36 39q4-3 8-1M64 39q-4-3-8-1" stroke="#b07a1a" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    return `<svg viewBox="0 0 100 100" class="coachsvg"><defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa6d9"/><stop offset="1" stop-color="#4f77b0"/></linearGradient>
+      <linearGradient id="chair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d774"/><stop offset="1" stop-color="#e0a93a"/></linearGradient></defs>
+      <rect width="100" height="100" fill="url(#cbg)"/>
+      <g opacity=".22"><rect x="6" y="8" width="12" height="12" fill="#fff"/><rect x="30" y="8" width="12" height="12" fill="#fff"/><rect x="18" y="20" width="12" height="12" fill="#fff"/><rect x="82" y="68" width="12" height="12" fill="#fff"/></g>
+      <path d="M22 52c-4 22 0 38 8 46l40 0c8-8 12-24 8-46c-1-22-14-34-28-34s-27 12-28 34z" fill="url(#chair)"/>
+      <path d="M18 100c1-14 12-20 32-20s31 6 32 20z" fill="#fff" stroke="#d8dee9" stroke-width="1.2"/>
+      <path d="M38 80l12 11l12-11l-5-3l-7 7l-7-7z" fill="#eef1f7" stroke="#cfd6e4" stroke-width="1"/>
+      <path d="M50 91l-3 8h6z" fill="#e8ecf5"/>
+      <rect x="43" y="66" width="14" height="15" rx="5" fill="#f2c8a2"/>
+      <ellipse cx="50" cy="48" rx="19.5" ry="22.5" fill="#f8d5b4"/>
+      <path d="M30.5 46c0-17 8-24 19.5-24s19.5 7 19.5 24c-4-9-9-13-12-15c-9 6-19 7-27 15z" fill="url(#chair)"/>
+      <path d="M30 48c2-5 6-9 6-9c-3 7-4 14-1 22c-4-3-6-8-5-13z" fill="#e8b84c"/>
+      <ellipse cx="41" cy="48" rx="3.1" ry="3.6" fill="#fff"/><ellipse cx="59" cy="48" rx="3.1" ry="3.6" fill="#fff"/>
+      <circle cx="41.4" cy="48.4" r="2.3" fill="#2f6fb5"/><circle cx="59.4" cy="48.4" r="2.3" fill="#2f6fb5"/><circle cx="41.4" cy="48.4" r="1.1" fill="#12213a"/><circle cx="59.4" cy="48.4" r="1.1" fill="#12213a"/><circle cx="42.2" cy="47.4" r=".7" fill="#fff"/><circle cx="60.2" cy="47.4" r=".7" fill="#fff"/>
+      <path d="M37.6 44.6q3.4-2 6.8 0M55.6 44.6q3.4-2 6.8 0" stroke="#3b2a14" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      ${brows}
+      <path d="M50 51c-1 3-1.5 5 .8 5.4" stroke="#d9a47a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <circle cx="36" cy="57" r="3.4" fill="#f4a39a" opacity=".5"/><circle cx="64" cy="57" r="3.4" fill="#f4a39a" opacity=".5"/>
+      ${mouth}
+      <path d="M33 38c4-11 12-15 17-15c6 0 14 5 17 15c-3-5-8-8-12-9c-5 6-15 9-22 9z" fill="url(#chair)" opacity=".0"/></svg>`;
+  }
+  const BOARD_MOODS = ['normal', 'happy', 'sad', 'think'];
+  window.TrainCoach = { svg: coachSVG, moods: BOARD_MOODS };
+
+  /* ------------------------------------------------------------------ data: puzzles, profile-synced training record */
+  let PUZ = [], SORTED = [];
+  function prep() {
+    if (PUZ.length) return;
+    PUZ = (window.PUZZLES || []).map((p, i) => ({ id: i, f: p.f, s: p.s.split(' '), th: p.t.split(','), r: p.r }));
+    PUZ.forEach((p) => { p.n = Math.ceil(p.s.length / 2); p.side = p.f.split(' ')[1] === 'b' ? -1 : 1; });
+    SORTED = PUZ.slice().sort((a, b) => a.r - b.r || a.id - b.id);
+  }
+  const pad = (n) => (n < 10 ? '0' : '') + n;
+  const dkey = (d) => { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const dayNum = (key) => { const [y, m, d] = key.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
+  const hash = (n) => { let x = (n | 0) + 0x9e3779b9; x = Math.imul(x ^ (x >>> 16), 0x85ebca6b); x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35); return (x ^ (x >>> 16)) >>> 0; };
+  const P = () => A().Profile;
+  function tr() { const d = P().data; if (!d.tr) d.tr = {}; const r = d.tr; r.days = r.days || {}; r.dly = r.dly || {}; r.sol = r.sol || 0; r.r3 = r.r3 || 0; r.r5 = r.r5 || 0; r.lvl = r.lvl || 1; return r; }
+  let pushT = null;
+  function commit() { P().save(); clearTimeout(pushT); pushT = setTimeout(() => P().push(), 600); }
+  function markDay() { const r = tr(), k = dkey(); if (!r.days[k]) { r.days[k] = 1; const ks = Object.keys(r.days).sort(); while (ks.length > 800) delete r.days[ks.shift()]; } commit(); }
+  function streakOf(r) {
+    const days = r.days; let d = new Date(); if (!days[dkey(d)]) d.setDate(d.getDate() - 1);
+    let n = 0; while (days[dkey(d)]) { n++; d.setDate(d.getDate() - 1); } return n;
+  }
+  function stats() { const r = tr(); return { days: Object.keys(r.days).length, streak: streakOf(r), sol: r.sol, r3: r.r3, r5: r.r5, lvl: r.lvl }; }
+  let S = null;                                           // device-local session state (today's sets, custom choices)
+  function st() { const uid = A().me.id; if (!S || S.uid !== uid) { S = safe.get('chess.train.' + uid, null) || {}; S.uid = uid; } return S; }
+  const saveS = () => safe.set('chess.train.' + st().uid, S);
+
+  function levelSet(lvl) {
+    prep(); const N = SORTED.length; if (!N) return [];
+    const k = Math.min(159, Math.max(0, lvl - 1)), a = Math.floor((k * N) / 160), b = Math.max(a + 3, Math.floor(((k + 1) * N) / 160));
+    const chunk = SORTED.slice(a, Math.min(N, b)); while (chunk.length < 3) chunk.push(SORTED[(a + chunk.length) % N]);
+    const out = [], used = new Set(); let i = hash(lvl * 31);
+    const order = chunk.map((p, j) => [hash(i + j), p]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    for (const p of order) { if (out.length < 3 && !out.some((q) => q.th[0] === p.th[0]) && !used.has(p.id)) { out.push(p); used.add(p.id); } }
+    for (const p of order) { if (out.length < 3 && !used.has(p.id)) { out.push(p); used.add(p.id); } }
+    return out.sort((x, y) => x.r - y.r);
+  }
+  function dailyPuzzle() {
+    prep(); const pool = SORTED.filter((p) => p.r >= 700 && p.r <= 1500 && p.n <= 3); const arr = pool.length ? pool : SORTED;
+    return arr[hash(dayNum(dkey())) % arr.length];
+  }
+  const sideName = (p) => (p.side === 1 ? t('white') : t('black'));
+  function introText(p) {
+    const th = p.th; const key = th.includes('backrank') ? 'backrank' : th.find((x) => /^mate\d$/.test(x)) || ['fork', 'sacrifice', 'hanging', 'promotion', 'quiet', 'endgame'].find((x) => th.includes(x)) || 'material';
+    return t('i_' + key, { side: sideName(p) });
+  }
+  function lessonText(p) { const th = p.th; const k = th.some((x) => /^mate\d$/.test(x)) ? 'mate' : ['fork', 'sacrifice', 'hanging', 'promotion', 'quiet', 'backrank', 'endgame'].find((x) => th.includes(x)) || 'material'; return t('lesson_' + (th.includes('backrank') ? 'backrank' : k)); }
+  function hintText(p) { const th = p.th; const k = th.some((x) => /^mate\d$/.test(x)) ? 'mate' : ['fork', 'hanging', 'sacrifice', 'quiet', 'promotion'].find((x) => th.includes(x)); return t('h1_' + (k || 'def')); }
+  const themeLabel = (p) => t('th_' + (p.th.find((x) => /^mate\d$/.test(x)) || p.th[0]));
+
+  /* ------------------------------------------------------------------ puzzle player (board + coach) */
+  const Pz = { p: null, bd: null, idx: 0, flip: false, sel: -1, targets: {}, last: null, busy: false, mistakes: 0, hints: 0, hintLv: 0, opts: null, done: false, els: {}, sqs: {}, timers: [], drag: null };
+  const ALL = (() => { const a = []; for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) a.push(r * 16 + f); return a; })();
+  const colOf = (s) => (Pz.flip ? 7 - (s & 7) : s & 7), rowOf = (s) => (Pz.flip ? s >> 4 : 7 - (s >> 4));
+  const place = (el, s) => { el.style.transform = `translate(${colOf(s) * 100}%,${rowOf(s) * 100}%)`; };
+  const later = (fn, ms) => { const id = setTimeout(fn, ms); Pz.timers.push(id); return id; };
+  function clearTimers() { Pz.timers.forEach(clearTimeout); Pz.timers = []; }
+  function coachSay(text, mood) { const av = $('#pzAv'); if (av && av.dataset.mood !== mood) { av.innerHTML = coachSVG(mood || 'normal'); av.dataset.mood = mood || 'normal'; } const m = $('#pzMsg'); if (m) { m.textContent = text; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); } }
+  function buildBoard() {
+    const bd = $('#pBoard'); bd.innerHTML = ''; Pz.sqs = {}; Pz.els = {};
+    for (const s of ALL) {
+      const d = document.createElement('div'); d.className = 'sq'; d.style.left = colOf(s) * 12.5 + '%'; d.style.top = rowOf(s) * 12.5 + '%';
+      const dark = ((s & 7) + (s >> 4)) % 2 === 0;
+      if (colOf(s) === 0) { const c = document.createElement('div'); c.className = 'coord r'; c.textContent = (s >> 4) + 1; c.style.color = dark ? 'var(--coord-d)' : 'var(--coord-l)'; d.appendChild(c); }
+      if (rowOf(s) === 7) { const c = document.createElement('div'); c.className = 'coord f'; c.textContent = 'abcdefgh'[s & 7]; c.style.color = dark ? 'var(--coord-d)' : 'var(--coord-l)'; d.appendChild(c); }
+      bd.appendChild(d); Pz.sqs[s] = d;
+    }
+    for (const s of ALL) { const v = Pz.bd.sq[s]; if (!v) continue; const el = document.createElement('div'); el.className = 'pc'; el.innerHTML = window.pieceSVG(Math.abs(v), v > 0 ? 1 : -1); place(el, s); bd.appendChild(el); Pz.els[s] = el; }
+    paint();
+  }
+  function paint() {
+    for (const s of ALL) Pz.sqs[s].className = 'sq';
+    if (Pz.last) { Pz.sqs[C.mFrom(Pz.last)].classList.add('last'); Pz.sqs[C.mTo(Pz.last)].classList.add('last'); }
+    if (Pz.sel >= 0) { Pz.sqs[Pz.sel].classList.add('sel'); for (const k in Pz.targets) { Pz.sqs[k].classList.add('hint'); if (Pz.bd.sq[k]) Pz.sqs[k].classList.add('cap'); } }
+    if (Pz.bd.inCheck()) Pz.sqs[Pz.bd.king[Pz.bd.turn === 1 ? 0 : 1]].classList.add('chk');
+    if (Pz.hintFrom != null && Pz.hintFrom >= 0) Pz.sqs[Pz.hintFrom].classList.add('hsq');
+    if (Pz.hintTo != null && Pz.hintTo >= 0) Pz.sqs[Pz.hintTo].classList.add('hsq');
+  }
+  function visual(m) {
+    const from = C.mFrom(m), to = C.mTo(m), pr = C.mPromo(m), p = Pz.bd.sq[from], us = Pz.bd.turn, el = Pz.els[from]; delete Pz.els[from];
+    if (Pz.els[to]) { Pz.els[to].remove(); delete Pz.els[to]; }
+    if (Math.abs(p) === C.P && (from & 7) !== (to & 7) && !Pz.bd.sq[to]) { const cs = to - 16 * us; if (Pz.els[cs]) { Pz.els[cs].remove(); delete Pz.els[cs]; } }
+    if (Math.abs(p) === C.K && Math.abs(to - from) === 2) { const rf = to > from ? from + 3 : from - 4, rt = to > from ? from + 1 : from - 1; if (Pz.els[rf]) { Pz.els[rt] = Pz.els[rf]; delete Pz.els[rf]; place(Pz.els[rt], rt); } }
+    if (el) { Pz.els[to] = el; el.classList.remove('drag'); el.style.zIndex = ''; place(el, to); if (pr) el.innerHTML = window.pieceSVG(pr, us); }
+  }
+  function sound(m, mate) { const S_ = A().Sound; if (!S_) return; const cap = Pz.bd.sq[C.mTo(m)] !== 0; try { S_.play(mate ? 'mate' : Pz.bd.inCheck() ? 'check' : cap ? 'capture' : 'move'); } catch (e) { /* ignore */ } }
+  function apply(m) { // animate + make
+    visual(m); const cap = Pz.bd.sq[C.mTo(m)] !== 0; Pz.bd.make(m); Pz.last = m; Pz.sel = -1; Pz.targets = {}; Pz.hintFrom = Pz.hintTo = -1;
+    const mate = !Pz.bd.moves().length && Pz.bd.inCheck(); const S_ = A().Sound;
+    if (S_) { try { S_.play(mate ? 'mate' : Pz.bd.inCheck() ? 'check' : cap ? 'capture' : 'move'); } catch (e) { /* ignore */ } }
+    paint(); return mate;
+  }
+  function legalFor(from) { const t_ = {}; for (const m of Pz.bd.moves()) if (C.mFrom(m) === from) (t_[C.mTo(m)] = t_[C.mTo(m)] || []).push(m); return t_; }
+  function judge(m) {
+    const exp = Pz.p.s[Pz.idx]; if (C.uci(m) === exp) return true;
+    if (Pz.p.th.some((x) => /^mate\d$/.test(x))) { Pz.bd.make(m); const mate = !Pz.bd.moves().length && Pz.bd.inCheck(); Pz.bd.unmake(); if (mate) return true; }
+    return false;
+  }
+  function attempt(from, to) {
+    if (Pz.busy || Pz.done) return;
+    const cands = Pz.targets[to] || legalFor(from)[to]; if (!cands) return;
+    let m = cands[0]; if (cands.length > 1) { const exp = Pz.p.s[Pz.idx]; m = cands.find((x) => C.uci(x) === exp) || cands.find((x) => C.mPromo(x) === C.Q) || cands[0]; }
+    if (judge(m)) {
+      Pz.busy = true; const mate = apply(m); Pz.idx = judgeIdxAfter(m);
+      if (Pz.idx >= Pz.p.s.length || mate) return solved();
+      coachSay(pick(t('ok1')), 'happy');
+      later(() => { const rep = Pz.bd.findMove(Pz.p.s[Pz.idx]); if (rep) apply(rep); Pz.idx++; Pz.busy = false; if (Pz.idx >= Pz.p.s.length) return solved(); coachSay(t('opp'), 'normal'); paint(); }, 520);
+    } else {
+      Pz.mistakes++; Pz.sel = -1; Pz.targets = {}; const sq = Pz.sqs[to]; paint(); if (sq) { sq.classList.add('bad'); setTimeout(() => sq.classList.remove('bad'), 420); }
+      const el = Pz.els[from]; if (el) { place(el, from); }
+      const S_ = A().Sound; if (S_) { try { S_.play('over'); } catch (e) { /* ignore */ } }
+      coachSay(pick(t('bad')), 'sad'); if (Pz.opts && Pz.opts.onWrong) Pz.opts.onWrong(Pz.mistakes);
+    }
+  }
+  const judgeIdxAfter = () => Pz.idx + 1;
+  function solved() {
+    Pz.done = true; Pz.busy = false;
+    const lines = Pz.opts && Pz.opts.quiet ? [pick(t('ok_last'))] : [pick(t('ok_last')), lessonText(Pz.p)];
+    coachSay(lines.join(' '), 'happy'); setNext(true); if (Pz.opts && Pz.opts.onSolved) Pz.opts.onSolved({ mistakes: Pz.mistakes, hints: Pz.hints });
+  }
+  function setNext(on) { const b = $('#pzNext'); if (b) { b.hidden = !on; b.textContent = (Pz.opts && Pz.opts.nextLabel) || t('next'); } const h = $('#pzHint'); if (h) h.hidden = on || !!(Pz.opts && Pz.opts.noHint); }
+  function hint() {
+    if (Pz.done || Pz.busy) return; Pz.hints++; const mv = Pz.bd.findMove(Pz.p.s[Pz.idx]); if (!mv) return;
+    if (Pz.hintLv === 0) { Pz.hintLv = 1; Pz.hintFrom = C.mFrom(mv); Pz.hintTo = -1; coachSay(hintText(Pz.p) + ' ' + t('h1_on'), 'think'); }
+    else { Pz.hintLv = 2; Pz.hintFrom = C.mFrom(mv); Pz.hintTo = C.mTo(mv); coachSay(t('h2'), 'think'); }
+    paint();
+  }
+  /* pointer input: tap-tap or drag */
+  function sqAt(e) { const r = $('#pBoard').getBoundingClientRect(); let c = Math.floor(((e.clientX - r.left) / r.width) * 8), rw = Math.floor(((e.clientY - r.top) / r.height) * 8); if (c < 0 || c > 7 || rw < 0 || rw > 7) return -1; return Pz.flip ? (rw * 16 + (7 - c)) : ((7 - rw) * 16 + c); }
+  function onDown(e) {
+    if (!Pz.p || Pz.busy || Pz.done) return; const s = sqAt(e); if (s < 0) return; const v = Pz.bd.sq[s]; e.preventDefault();
+    if (Pz.sel >= 0 && Pz.targets[s]) { const f = Pz.sel; attempt(f, s); return; }
+    if (v && (v > 0) === (Pz.bd.turn > 0)) { Pz.sel = s; Pz.targets = legalFor(s); Pz.hintFrom = Pz.hintTo = -1; paint(); const el = Pz.els[s]; Pz.drag = { s, el, x: e.clientX, y: e.clientY, moved: false }; try { $('#pBoard').setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } }
+    else { Pz.sel = -1; Pz.targets = {}; paint(); }
+  }
+  function onMove(e) {
+    const d = Pz.drag; if (!d) return; if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return; d.moved = true;
+    const r = $('#pBoard').getBoundingClientRect(), w = r.width / 8; d.el.classList.add('drag'); d.el.style.transform = `translate(${((e.clientX - r.left - w / 2) / w) * 100}%,${((e.clientY - r.top - w / 2) / w) * 100}%)`;
+  }
+  function onUp(e) {
+    const d = Pz.drag; Pz.drag = null; if (!d) return; d.el.classList.remove('drag');
+    if (!d.moved) return; const s = sqAt(e);
+    if (s >= 0 && s !== d.s && Pz.targets[s]) attempt(d.s, s); else { place(d.el, d.s); }
+  }
+  function pzStart(p, opts) {
+    prep(); clearTimers(); Pz.p = p; Pz.bd = new C.Board(p.f); Pz.idx = 0; Pz.flip = p.side === -1; Pz.sel = -1; Pz.targets = {}; Pz.last = null; Pz.busy = false; Pz.mistakes = 0; Pz.hints = 0; Pz.hintLv = 0; Pz.hintFrom = Pz.hintTo = -1; Pz.opts = opts || {}; Pz.done = false;
+    $('#pzTitle').textContent = Pz.opts.title || ''; $('#pzStat').innerHTML = Pz.opts.stat || ''; $('#pzProg').innerHTML = Pz.opts.prog || '';
+    A().show('puzScr'); setNext(false); buildBoard();
+    const b = $('#pBoard'); if (!b.dataset.bound) { b.dataset.bound = 1; b.addEventListener('pointerdown', onDown); b.addEventListener('pointermove', onMove); b.addEventListener('pointerup', onUp); b.addEventListener('pointercancel', onUp); }
+    coachSay(Pz.opts.intro || introText(p), 'think');
+  }
+
+  /* ------------------------------------------------------------------ icons + hub UI */
+  const IC = {
+    daily: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#f0b429"/><circle cx="24" cy="24" r="8.5" fill="#fff6d6"/><g stroke="#fff6d6" stroke-width="3" stroke-linecap="round"><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11.3 11.3l3.5 3.5M33.2 33.2l3.5 3.5M11.3 36.7l3.5-3.5M33.2 14.8l3.5-3.5"/></g></svg>',
+    puzzles: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#6fae3f"/><path d="M13 17h7a4 4 0 1 1 8 0h7v7a4 4 0 1 0 0 8v7H13v-7a4 4 0 1 0 0-8z" transform="translate(0 -3) scale(1 1.08)" fill="#fff" opacity=".95"/></svg>',
+    rush: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#e8742c"/><path d="M27 6L12 27h9l-3 15 17-23h-10z" fill="#fff4e0"/></svg>',
+    custom: '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#3d86d6"/><g stroke="#e8f2ff" stroke-width="3.2" stroke-linecap="round"><path d="M10 15h28M10 24h28M10 33h28"/></g><g fill="#fff" stroke="#3d86d6" stroke-width="2"><circle cx="18" cy="15" r="4.2"/><circle cx="31" cy="24" r="4.2"/><circle cx="22" cy="33" r="4.2"/></g></svg>',
+  };
+  const LGCOL = ['#a9744a', '#cd7f32', '#c3cad3', '#f0c24b', '#7fd6e8', '#5aa7ff', '#c15bff', '#ff5a4d'];
+  const badge = (lg, n, size) => `<svg viewBox="0 0 40 46" width="${size || 40}" height="${Math.round((size || 40) * 1.15)}"><path d="M20 2l16 5v14c0 11-7 18-16 23C11 39 4 32 4 21V7z" fill="${LGCOL[lg]}" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/><path d="M20 6l12 3.8V21c0 8.6-5.2 14.2-12 18.2" fill="rgba(255,255,255,.18)"/><text x="20" y="28" text-anchor="middle" font-size="16" font-weight="800" font-family="sans-serif" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width=".6">${n}</text></svg>`;
+  let page = 'hub';
+  const body = () => $('#trainBody');
+  function coachCard(text, mood) { return `<div class="coach"><div class="cav" data-mood="${mood || 'happy'}">${coachSVG(mood || 'happy')}</div><div class="cbub">${esc(text)}</div></div>`; }
+  function renderHub() {
+    prep(); page = 'hub'; const s = stats(), k = dkey(), dailyDone = !!tr().dly[k], lvl = tr().lvl, lg = Math.min(7, Math.floor((lvl - 1) / 20)), lk = ((lvl - 1) % 20) + 1;
+    const lgState = st().lgDay && st().lgDay.date === k && st().lgDay.lvl === lvl ? st().lgDay.done.filter(Boolean).length : 0, lgLocked = st().lgFin === k;
+    const g = pick(TX[lang()].greet) + (s.streak > 1 ? ' ' + t('greetStreak', { n: s.streak, d: dayWord(s.streak) }) : '');
+    body().innerHTML = `<h2 class="title">${t('title')}</h2>${coachCard(g, 'happy')}
+      <div class="trstats"><div><b>🔥 ${s.streak}</b><small>${t('streak')}</small></div><div><b>📅 ${s.days}</b><small>${t('days')}</small></div><div><b>🧩 ${s.sol}</b><small>${t('solved')}</small></div></div>
+      <button class="trcard" data-act="daily"><i>${IC.daily}</i><span><b>${t('daily')}</b><small>${dailyDone ? t('doneToday') : t('dailySub')}</small></span><em class="${dailyDone ? 'ok' : ''}">${dailyDone ? '✓' : '›'}</em></button>
+      <button class="trcard" data-act="league"><i>${IC.puzzles}</i><span><b>${t('puzzles')}</b><small>${t('lg' + lg)} · ${t('level')} ${lk}/20 · ${lgLocked ? t('doneToday') : t('todayN') + ' ' + lgState + '/3'}</small></span><em>${badge(lg, lk, 30)}</em></button>
+      <button class="trcard" data-act="rush"><i>${IC.rush}</i><span><b>${t('rush')}</b><small>${t('best')}: 3 ${t('min')} — ${s.r3} · 5 ${t('min')} — ${s.r5}</small></span><em>›</em></button>
+      <button class="trcard" data-act="custom"><i>${IC.custom}</i><span><b>${t('custom')}</b><small>${t('customRules').split('.')[0]}.</small></span><em>›</em></button>
+      <button class="big ghost" data-act="home">${t('back')}</button>`;
+  }
+  function navTo(p) { if (p === 'hub') renderHub(); else if (p === 'league') renderLeague(); else if (p === 'rush') renderRush(); else if (p === 'custom') renderCustom(); A().show('trainScr', true); }
+  function back() { // returns true when handled inside the trainer
+    const scr = document.querySelector('.screen.active'); const id = scr && scr.id;
+    if (id === 'puzScr') { endRushQuiet(); const to = Pz.opts && Pz.opts.backTo; navTo(to || 'hub'); return true; }
+    if (id === 'trainScr' && page !== 'hub') { navTo('hub'); return true; }
+    return false;
+  }
+  const $act = (e) => { const b = e.target.closest('[data-act]'); return b ? b.dataset.act : null; };
+
+  /* ------------------------------------------------------------------ mode: daily */
+  function openDaily() {
+    const p = dailyPuzzle(), k = dkey(), was = !!tr().dly[k];
+    pzStart(p, { title: t('daily'), backTo: 'hub', prog: '', nextLabel: t('close'),
+      onSolved: (i) => { const r = tr(); if (!r.dly[k]) { r.dly[k] = 1; r.sol++; const ks = Object.keys(r.dly).sort(); while (ks.length > 60) delete r.dly[ks.shift()]; markDay(); if (!was) { const sv = streakOf(r); coachSay(t('daily_win', { n: sv, d: dayWord(sv) }) + ' ' + lessonText(p), 'happy'); } } },
+    });
+    $('#pzNext').onclick = () => navTo('hub'); $('#pzHint').onclick = hint;
+  }
+
+  /* ------------------------------------------------------------------ mode: leagues (20 levels, 3 puzzles a day, +100) */
+  function renderLeague() {
+    prep(); page = 'league'; const r = tr(), k = dkey(), lvl = r.lvl, lg = Math.min(7, Math.floor((lvl - 1) / 20)), lk = ((lvl - 1) % 20) + 1;
+    const ld = st().lgDay && st().lgDay.date === k && st().lgDay.lvl === lvl ? st().lgDay : { done: [0, 0, 0] }, locked = st().lgFin === k, doneN = ld.done.filter(Boolean).length;
+    let rows = '';
+    for (let i = 0; i < 8; i++) {
+      let dots = ''; for (let j = 1; j <= 20; j++) { const L = i * 20 + j; const cls = L < lvl ? 'dn' : L === lvl ? 'cur' : 'lk'; dots += `<button class="lvdot ${cls}" data-act="lv" data-l="${L}" ${L > lvl ? 'disabled' : ''}>${j}</button>`; }
+      rows += `<div class="lgrow"><div class="lghead">${badge(i, i + 1, 34)}<b>${t('lg' + i)}</b></div><div class="lvgrid">${dots}</div></div>`;
+    }
+    body().innerHTML = `<h2 class="title">${t('puzzles')}</h2>${coachCard(locked ? t('comeBack') : t('lg_intro'), locked ? 'happy' : 'normal')}
+      <div class="lgnow">${badge(lg, lk, 52)}<div><b>${t('lg' + lg)} · ${t('level')} ${lk}</b><small>${t('todayN')}: ${locked ? '3/3' : doneN + '/3'} · ${t('bonus')} +100</small></div></div>
+      ${locked ? `<button class="big" disabled>${t('comeBack')}</button>` : `<button class="big primary" data-act="lgplay">${doneN ? t('continue') : t('play')}</button>`}${rows}
+      <button class="big ghost" data-act="hub">${t('back')}</button>`;
+  }
+  function playLevel(lvl, replay) {
+    const set = levelSet(lvl), k = dkey(), s = st(); if (!set.length) return;
+    if (!replay) { if (!s.lgDay || s.lgDay.date !== k || s.lgDay.lvl !== lvl) { s.lgDay = { date: k, lvl, done: [0, 0, 0] }; saveS(); } }
+    const done = replay ? [0, 0, 0] : s.lgDay.done; const i = done.findIndex((x) => !x); if (i < 0) return;
+    const dots = () => '<span class="pdots">' + done.map((x, j) => `<i class="${x ? 'on' : j === done.findIndex((y) => !y) ? 'cur' : ''}"></i>`).join('') + '</span>';
+    const lg = Math.min(7, Math.floor((lvl - 1) / 20)), lk = ((lvl - 1) % 20) + 1;
+    pzStart(set[i], { title: `${t('lg' + lg)} · ${t('level')} ${lk}`, backTo: 'league', prog: dots(), nextLabel: t('next'),
+      onSolved: () => {
+        done[i] = 1; if (!replay) { const r = tr(); r.sol++; markDay(); saveS(); }
+        $('#pzProg').innerHTML = dots();
+        const left = done.filter((x) => !x).length;
+        if (!replay && left === 0) {
+          const r = tr(); const added = P().award('lg:' + lvl, 100); if (lvl === r.lvl) r.lvl = Math.min(160, r.lvl + 1); s.lgFin = k; saveS(); commit();
+          coachSay(t('lg_win'), 'happy'); $('#pzNext').textContent = t('close'); $('#pzNext').onclick = () => navTo('league');
+          if (added) A().toast('+100 ' + t('pts'));
+        } else if (replay && left === 0) { $('#pzNext').textContent = t('close'); $('#pzNext').onclick = () => navTo('league'); }
+        else { coachSay(t('lg_one', { n: left, t: lang() === 'en' ? 'puzzles' : left === 1 ? 'задача' : 'задачі' }), 'happy'); $('#pzNext').onclick = () => playLevel(lvl, replay); }
+      } });
+    $('#pzNext').onclick = () => playLevel(lvl, replay); $('#pzHint').onclick = hint;
+  }
+
+  /* ------------------------------------------------------------------ mode: puzzle rush (3 / 5 min, 3 strikes) */
+  let Rush = null;
+  function endRushQuiet() { if (Rush && Rush.timer) clearInterval(Rush.timer); Rush = null; }
+  function renderRush() {
+    page = 'rush'; const s = stats();
+    body().innerHTML = `<h2 class="title">${t('rush')}</h2>${coachCard(t('rushRules'), 'happy')}
+      <button class="trcard" data-act="rush3"><i>${IC.rush}</i><span><b>${t('mins3')}</b><small>${t('best')}: ${s.r3}</small></span><em>›</em></button>
+      <button class="trcard" data-act="rush5"><i>${IC.rush}</i><span><b>${t('mins5')}</b><small>${t('best')}: ${s.r5}</small></span><em>›</em></button>
+      <button class="big ghost" data-act="hub">${t('back')}</button>`;
+  }
+  function rushPick() {
+    const pool = PUZ.filter((p) => p.n <= 2 && !Rush.seen.has(p.id)); const arr = pool.length ? pool : PUZ.filter((p) => p.n <= 2);
+    const target = 520 + Rush.score * 26; const near = arr.slice().sort((a, b) => Math.abs(a.r - target) - Math.abs(b.r - target)).slice(0, 10); return pick(near);
+  }
+  function rushStat() { const left = Math.max(0, Rush.end - Date.now()), m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000); return `<span class="rtime">${m}:${pad(s)}</span> <span class="rstr">${'✖'.repeat(Rush.strikes)}${'<s>✖</s>'.repeat(3 - Rush.strikes)}</span> <b class="rscore">${Rush.score}</b>`; }
+  function openRush(mins) {
+    prep(); endRushQuiet(); Rush = { mins, end: Date.now() + mins * 60000, score: 0, strikes: 0, seen: new Set(), over: false };
+    const next = () => { if (!Rush || Rush.over) return; const p = rushPick(); Rush.seen.add(p.id);
+      pzStart(p, { title: t('rush') + ' · ' + mins + ' ' + t('min'), backTo: 'rush', quiet: true, noHint: true, stat: rushStat(), intro: Rush.score ? pick(t('ok1')) : t('rush_go'),
+        onSolved: () => { if (!Rush) return; Rush.score++; later(next, 450); },
+        onWrong: () => { if (!Rush) return; Rush.strikes++; $('#pzStat').innerHTML = rushStat(); if (Rush.strikes >= 3) { Pz.busy = true; later(() => endRush(t('gameOver')), 600); } else { Pz.busy = true; later(next, 650); } } });
+      $('#pzNext').hidden = true; $('#pzHint').hidden = true; };
+    Rush.timer = setInterval(() => { if (!Rush) return; $('#pzStat').innerHTML = rushStat(); if (Date.now() >= Rush.end && !Rush.over) endRush(t('timeUp')); }, 250);
+    next();
+  }
+  function endRush(why) {
+    if (!Rush || Rush.over) return; Rush.over = true; clearInterval(Rush.timer); Pz.busy = true; Pz.done = true; clearTimers();
+    const r = tr(), key = Rush.mins === 3 ? 'r3' : 'r5', score = Rush.score, rec = score > r[key]; if (rec) r[key] = score; if (score > 0) { r.sol += score; markDay(); } commit();
+    A().showModal(`<h3>${esc(why)}</h3><div class="pts">${score}</div><p>${t('solvedN')}${rec ? '<br><b>' + t('newRecord') + '</b>' : '<br>' + t('best') + ': ' + r[key]}</p><p>${t('rush_end')}</p>
+      <button class="big primary" id="rAgain">${t('again')}</button><button class="big" id="rClose">${t('close')}</button>`, (box) => { $('#rAgain', box).onclick = () => { A().hideModal(); openRush(Rush ? Rush.mins : 3); }; $('#rClose', box).onclick = () => { A().hideModal(); endRushQuiet(); navTo('rush'); }; });
+    const mins = Rush.mins; $('#rAgain') && ($('#rAgain').onclick = () => { A().hideModal(); openRush(mins); });
+  }
+
+  /* ------------------------------------------------------------------ mode: custom (choose themes, 3 puzzles + 3 attempts a day) */
+  const THEMES = ['mate1', 'mate2', 'mate3', 'backrank', 'fork', 'hanging', 'sacrifice', 'quiet', 'promotion', 'endgame', 'material'];
+  function renderCustom() {
+    prep(); page = 'custom'; const s = st(), k = dkey(), cs = s.cust || (s.cust = { sel: ['all'], diff: 'any' }), run = s.custRun && s.custRun.date === k ? s.custRun : null;
+    const selAll = cs.sel.includes('all'); const chips = [`<button class="chip ${selAll ? 'on' : ''}" data-act="cth" data-v="all">${t('all')}</button>`].concat(THEMES.map((x) => `<button class="chip ${!selAll && cs.sel.includes(x) ? 'on' : ''}" data-act="cth" data-v="${x}">${t('th_' + x)}</button>`)).join('');
+    const diffs = [['any', 'dAny'], ['easy', 'dEasy'], ['mid', 'dMid'], ['hard', 'dHard']].map(([v, l]) => `<button class="chip ${cs.diff === v ? 'on' : ''}" data-act="cdf" data-v="${v}">${t(l)}</button>`).join('');
+    let status = ''; if (run) { const dn = run.done.filter(Boolean).length; status = `<div class="lgnow"><div><b>${t('todaySet')}</b><small>${run.over ? t('setOver') : dn === 3 ? t('setDone') : dn + '/3'} · ${t('lives')}: ${'♥'.repeat(run.lives)}${'♡'.repeat(3 - run.lives)}</small></div></div>`; }
+    const finished = run && (run.over || run.done.every(Boolean));
+    body().innerHTML = `<h2 class="title">${t('custom')}</h2>${coachCard(t('customRules'), 'normal')}${status}
+      <h3 class="trh">${t('themes')}</h3><div class="chips">${chips}</div><h3 class="trh">${t('diff')}</h3><div class="chips">${diffs}</div>
+      ${finished ? `<button class="big" disabled>${t('comeBack')}</button>` : `<button class="big primary" data-act="cplay">${run ? t('continue') : t('start')}</button>`}
+      <button class="big ghost" data-act="hub">${t('back')}</button>`;
+  }
+  function buildCustom() {
+    const cs = st().cust, selAll = cs.sel.includes('all'); let pool = PUZ.filter((p) => selAll || p.th.some((x) => cs.sel.includes(x)));
+    const band = (p) => (cs.diff === 'easy' ? p.r < 850 : cs.diff === 'mid' ? p.r >= 850 && p.r < 1200 : cs.diff === 'hard' ? p.r >= 1200 : true);
+    let f = pool.filter(band); if (f.length < 3) f = pool; if (f.length < 3) f = PUZ;
+    const out = [], used = new Set(); const sh = f.map((p) => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    for (const p of sh) if (out.length < 3 && !used.has(p.id)) { out.push(p.id); used.add(p.id); }
+    return { date: dkey(), ids: out, done: [0, 0, 0], lives: 3, over: false };
+  }
+  function playCustom() {
+    const s = st(), k = dkey(); if (!s.custRun || s.custRun.date !== k) { s.custRun = buildCustom(); saveS(); }
+    const run = s.custRun; if (run.over || run.done.every(Boolean)) return navTo('custom');
+    const i = run.done.findIndex((x) => !x), p = PUZ[run.ids[i]];
+    const stat = () => '<span class="rstr">' + '♥'.repeat(run.lives) + '♡'.repeat(3 - run.lives) + '</span>';
+    const dots = () => '<span class="pdots">' + run.done.map((x, j) => `<i class="${x ? 'on' : j === run.done.findIndex((y) => !y) ? 'cur' : ''}"></i>`).join('') + '</span>';
+    pzStart(p, { title: t('custom'), backTo: 'custom', stat: stat(), prog: dots(), nextLabel: t('next'),
+      onSolved: () => { run.done[i] = 1; const r = tr(); r.sol++; markDay(); saveS(); $('#pzProg').innerHTML = dots();
+        if (run.done.every(Boolean)) { coachSay(t('cust_win'), 'happy'); $('#pzNext').textContent = t('close'); $('#pzNext').onclick = () => navTo('custom'); } else $('#pzNext').onclick = playCustom; },
+      onWrong: () => { run.lives--; saveS(); $('#pzStat').innerHTML = stat(); if (run.lives <= 0) { run.over = true; saveS(); Pz.busy = true; Pz.done = true; coachSay(t('cust_over'), 'sad'); const nb = $('#pzNext'); nb.hidden = false; nb.textContent = t('close'); nb.onclick = () => navTo('custom'); $('#pzHint').hidden = true; } } });
+    $('#pzNext').onclick = playCustom; $('#pzHint').onclick = hint;
+  }
+
+  /* ------------------------------------------------------------------ wiring */
+  function bind() {
+    const tb = $('#trainBody'); if (!tb || tb.dataset.bound) return; tb.dataset.bound = 1;
+    tb.addEventListener('click', (e) => {
+      const a = $act(e); if (!a) return; const v = e.target.closest('[data-act]');
+      if (a === 'home') return A().show('home'); if (a === 'hub') return navTo('hub'); if (a === 'daily') return openDaily(); if (a === 'league') return navTo('league'); if (a === 'rush') return navTo('rush'); if (a === 'custom') return navTo('custom');
+      if (a === 'lgplay') return playLevel(tr().lvl, false); if (a === 'lv') { const L = +v.dataset.l; return playLevel(L, L < tr().lvl); }
+      if (a === 'rush3') return openRush(3); if (a === 'rush5') return openRush(5);
+      if (a === 'cth') { const cs = st().cust, x = v.dataset.v; if (x === 'all') cs.sel = ['all']; else { cs.sel = cs.sel.filter((y) => y !== 'all'); const i = cs.sel.indexOf(x); if (i >= 0) cs.sel.splice(i, 1); else cs.sel.push(x); if (!cs.sel.length) cs.sel = ['all']; } saveS(); return renderCustom(); }
+      if (a === 'cdf') { st().cust.diff = v.dataset.v; saveS(); return renderCustom(); }
+      if (a === 'cplay') return playCustom();
+    });
+    $('#pzBack').onclick = () => back();
+    $('#pzHint').onclick = hint;
+  }
+  window.Trainer = { open() { prep(); bind(); renderHub(); A().show('trainScr', true); }, back, stats, renderHub, bind, _pz: Pz, _levelSet: levelSet, _daily: dailyPuzzle, _count: () => (prep(), PUZ.length) };
+})();

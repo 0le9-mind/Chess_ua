@@ -63,6 +63,7 @@
     if (id !== 'game' && id !== 'waiting') stopListening();
     if (id === 'home') renderHome();
     if (id === 'botsScr') renderBotsList();
+    if (id === 'trainScr' && !arguments[1] && window.Trainer) { window.Trainer.open(); return; }
     if (id === 'profileScr') renderProfile();
     if (id === 'topScr') renderTop();
     if (id === 'setupFriend') { $('#friendOff').hidden = Net.enabled; $('#friendOn').hidden = !Net.enabled; renderChips(); }
@@ -870,11 +871,15 @@
     if (g.tc && g.ts) { const rem = g.clocks[b.turn === 1 ? 'w' : 'b'] - (Net.now() - g.ts); sub += ' · ' + fmtClock(rem, g.tc.kind); }
     return mkCard('👥', opp && opp.name ? opp.name : T('opponent'), sub, mine ? '' : 'wait', () => openGame(g));
   }
+  function renderTrainStats() {
+    if (!window.Trainer) return; try { const t_ = window.Trainer.stats(); $('#pTDays').textContent = t_.days; $('#pTStreak').textContent = t_.streak; $('#pTSolved').textContent = t_.sol; $('#pTRush').textContent = Math.max(t_.r3, t_.r5); } catch (e) { /* ignore */ }
+  }
   function renderProfile() {
     const d = Profile.data;
     $('#pName').textContent = me.name; $('#pRate').textContent = d.pts; $('#pPlayed').textContent = d.played; $('#pW').textContent = d.w; $('#pD').textContent = d.d; $('#pL').textContent = d.l;
+    renderTrainStats();
     const av = $('#pAvatar'); if (me.photo) { av.style.backgroundImage = `url("${me.photo}")`; av.textContent = ''; } else { av.style.backgroundImage = ''; av.textContent = '♟'; }
-    Profile.pull().then(() => { const x = Profile.data; $('#pRate').textContent = x.pts; $('#pPlayed').textContent = x.played; $('#pW').textContent = x.w; $('#pD').textContent = x.d; $('#pL').textContent = x.l; });
+    Profile.pull().then(() => { renderTrainStats(); const x = Profile.data; $('#pRate').textContent = x.pts; $('#pPlayed').textContent = x.played; $('#pW').textContent = x.w; $('#pD').textContent = x.d; $('#pL').textContent = x.l; });
   }
   function openPlayer(r) {
     if (!r) return;
@@ -920,6 +925,7 @@
   $('#joinCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinFriendGame($('#joinCode').value); });
   $('#btnAI').onclick = () => { $('#lvRange').value = settings.level; $('#lvNum').textContent = settings.level; $('#lvName').textContent = T('level_' + settings.level); show('setupAI'); };
   $('#btnBots').onclick = () => show('botsScr');
+  $('#btnTrain').onclick = () => show('trainScr');
   $('#btnFriend').onclick = () => show('setupFriend');
   $('#btnProfile').onclick = () => show('profileScr');
   $('#btnTop').onclick = () => show('topScr');
@@ -943,11 +949,12 @@
   async function boot() {
     I18N.set(settings.lang); document.documentElement.dataset.theme = settings.theme; Sound.enabled = !!settings.sound;
     if (tg) {
-      try { tg.ready(); tg.expand(); tg.setHeaderColor('#262421'); tg.setBackgroundColor('#262421'); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); tg.BackButton.onClick(() => { if (chatOpen()) { closeChat(); return; } if (screen === 'home') return; goHome(); }); tg.onEvent('viewportChanged', setViewport); } catch (e) { /* older client */ }
+      try { tg.ready(); tg.expand(); tg.setHeaderColor('#262421'); tg.setBackgroundColor('#262421'); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); tg.BackButton.onClick(() => { if (chatOpen()) { closeChat(); return; } if (window.Trainer && window.Trainer.back()) return; if (screen === 'home') return; goHome(); }); tg.onEvent('viewportChanged', setViewport); } catch (e) { /* older client */ }
     }
     setViewport(); applyI18n(); Profile.init(me.id, me.name, { u: (tgUser && tgUser.username) || '', ph: /^https:\/\//.test(me.photo || '') ? me.photo : '' });
     const vl = $('#verLine'); vl.textContent = 'v' + VERSION;
     vl.onclick = () => showModal(`<h3>v${esc(VERSION)}</h3><div class="diag">${esc('Telegram: ' + (tg ? 'так (' + (tg.platform || '?') + ' ' + (tg.version || '') + ')' : 'ні') + '\nWorker: ' + (typeof Worker !== 'undefined') + ' | engine: ' + engineVia + ' | fails: ' + workerFails + '\nCPU cores: ' + (navigator.hardwareConcurrency || '?') + ' | RAM(GB): ' + (navigator.deviceMemory || '?') + '\nFirebase: ' + (Net.enabled ? 'on' : 'off') + '\n' + (navigator.userAgent || '') + '\n---\n' + (diag.join('\n') || '(пусто)'))}</div><button class="big" id="mClose">${T('close')}</button>`, (box) => { $('#mClose', box).onclick = hideModal; });
+    window.__app = { show, toast, showModal, hideModal, Profile, Sound, me, lang: () => settings.lang, T };
     window.__chess = { get G() { return G; }, get board() { return board; }, me, Profile, Sound, show, openGame, startAI, startBot, commitMove, botReact, botSay, setChat, openChat, tryUserMove, get screen() { return screen; } };
     show('home');
     await Net.syncClock(); Profile.pull().then(() => { if (Net.enabled && Profile.data.played) Profile.push(); else if (Net.enabled && (Profile.extra.u || Profile.extra.ph)) Net.patch('players/' + me.id, { name: me.name, u: Profile.extra.u, ph: Profile.extra.ph }).catch(() => {}); });
