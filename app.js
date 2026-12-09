@@ -639,11 +639,13 @@
     // seats / clocks / flags always follow the server
     G.white = remote.white; G.black = remote.black; G.tc = remote.tc; G.clocks = remote.clocks; G.ts = remote.ts; G.next = remote.next;
     G.myColor = remote.myColor;
-    const localPrefix = G.moves.every((u, i) => remote.moves[i] === u);
-    if (!localPrefix || remote.moves.length < G.moves.length) {
-      if (remote.moves.length >= G.moves.length || !localPrefix) { G.moves = remote.moves; rebuild(); renderPieces(); }
-    } else if (remote.moves.length > G.moves.length) {
-      for (let i = G.moves.length; i < remote.moves.length; i++) { const m = board.fromUci(remote.moves[i]); if (!m) { G.moves = remote.moves; rebuild(); renderPieces(); break; } commitRemote(m); }
+    const rm = remote.moves, lm = G.moves;
+    const localIsPrefix = lm.length <= rm.length && lm.every((u, i) => rm[i] === u);
+    const remoteIsPrefix = rm.length < lm.length && rm.every((u, i) => lm[i] === u);
+    if (remoteIsPrefix) { /* stale echo: our own move is still on its way to the server — keep it, never roll back */ if (!pendingPush && !pushing) pushState(); }
+    else if (!localIsPrefix) { G.moves = rm.slice(); rebuild(); renderPieces(); }
+    else if (rm.length > lm.length) {
+      for (let i = G.moves.length; i < rm.length; i++) { const m = board.fromUci(rm[i]); if (!m) { G.moves = rm.slice(); rebuild(); renderPieces(); break; } commitRemote(m); }
     }
     G.drawOffer = remote.drawOffer;
     setChat(doc.chat);
@@ -665,11 +667,12 @@
     else { G.clocks.w = G.clocks.b = startMs(G.tc); }
     G.ts = now;
   }
+  let pushing = 0;
   async function pushState(tries) {
     if (!Net.enabled || !G || G.mode !== 'pvp') return;
     const body = { moves: G.moves.join(' '), clocks: G.clocks, ts: G.ts, drawOffer: G.drawOffer || '', status: G.status, result: G.result || '', reason: G.reason || '' };
-    try { await Net.patch('games/' + G.id, body); pendingPush = false; }
-    catch (e) { pendingPush = true; if ((tries || 0) < 6) setTimeout(() => pushState((tries || 0) + 1), 2500); else toast(T('error_net')); }
+    pushing++; try { await Net.patch('games/' + G.id, body); pendingPush = false; pushing--; }
+    catch (e) { pushing--; pendingPush = true; if ((tries || 0) < 6) setTimeout(() => pushState((tries || 0) + 1), 2500); else toast(T('error_net')); }
   }
   async function createFriendGame(tc, sideChoice, prevId) {
     if (!Net.enabled) { toast(T('friend_off')); return; }
