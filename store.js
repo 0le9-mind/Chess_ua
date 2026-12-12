@@ -24,7 +24,13 @@
       this.extra = Object.assign({ u: '', ph: '' }, extra || {});
       this.uid = String(uid); this.name = name || 'Guest';
       this.data = safe.get('chess.profile.' + this.uid, null) || { pts: 0, played: 0, w: 0, d: 0, l: 0, scored: {} };
-      this.data.name = this.name;
+      this.data.name = this.name; this.clean();
+    },
+    // training no longer gives profile points: remove the old league bonuses (+100 each) once
+    clean() {
+      const sc = this.data.scored || (this.data.scored = {}); let n = 0;
+      for (const k of Object.keys(sc)) if (k.indexOf('lg:') === 0) { delete sc[k]; n++; }
+      if (n) { this.data.pts = Math.max(0, (this.data.pts || 0) - 100 * n); this.save(); if (this.uid) this.push(); }
     },
     save() { safe.set('chess.profile.' + this.uid, this.data); },
     async pull() {
@@ -35,7 +41,7 @@
           const tr = mergeTr(this.data.tr, r.tr); this.data = Object.assign({ pts: 0, played: 0, w: 0, d: 0, l: 0 }, r, { name: this.name, scored: Object.assign({}, this.data.scored, r.scored || {}), tr });
         } else if (r && r.tr) { this.data.tr = mergeTr(this.data.tr, r.tr); this.push(); }
         else if (!r || this.data.played || this.data.tr) this.push();
-        this.save();
+        this.clean(); this.save();
       } catch (e) { /* offline: keep local */ }
     },
     push() {
